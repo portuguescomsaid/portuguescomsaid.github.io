@@ -291,6 +291,7 @@ details.kn summary::-webkit-details-marker { display: none; }
 textarea.code { min-height: 160px; font-size: .75rem; direction: ltr; text-align: left; font-family: ui-monospace, monospace; }
 .quran-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 .kn-chips { display: flex; gap: 4px; } .kn-chips .k { font-style: normal; font-size: .8rem; padding: 2px 8px; flex-direction: row; gap: 3px; direction: ltr; }
+.pack { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--bg2); }
 
 </style>
 </head>
@@ -304,7 +305,7 @@ textarea.code { min-height: 160px; font-size: .75rem; direction: ltr; text-align
   const K = (root.K = root.K || {});
   const DAY = 86400000;
 
-  K.VERSION = '0.2.0';
+  K.VERSION = '0.3.0';
   K.config = {
     // قيم النقاط — مركزية وقابلة للتعديل
     points: {
@@ -358,7 +359,7 @@ textarea.code { min-height: 160px; font-size: .75rem; direction: ltr; text-align
     };
   }
   K.defaultSettings = function (age) {
-    return { sound: true, motion: true, tts: true, autoRead: age <= 7, timer: false, rate: age <= 7 ? 0.85 : 0.95, voiceVol: 1, sfxVol: 0.6, voiceName: '' };
+    return { sound: true, motion: true, tts: true, autoRead: age <= 7, timer: false, rate: age <= 7 ? 0.85 : 0.95, voiceVol: 1, sfxVol: 0.6, voiceName: '', deviceFallback: true };
   };
   /* ترقية البيانات القديمة دون فقدان أي تقدم: نضيف الحقول الجديدة فقط ولا نحذف شيئًا */
   K.migrateProfile = function (p) {
@@ -695,7 +696,7 @@ K.addLessons([
 { id: 'deen-06', s: 'deen', unit: 'القرآن الكريم', lv: 1, emoji: '📗', title: 'سورة الإخلاص',
   intro: 'سورة قصيرة عظيمة، تعدل ثلث القرآن! هيا نتعرّف عليها.',
   cards: [
-    { e: '📖', quran: true, t: 'قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ﴿٤﴾' },
+    { e: '📖', quran: true, ayat: { s: 112, from: 1, to: 4 }, t: 'قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ﴿٤﴾' },
     { e: '☝️', t: '«أحد»: الله واحد لا شريك له.' },
     { e: '🤲', t: '«الصمد»: الذي يحتاج إليه الخلق كلهم في حاجاتهم.' },
     { e: '🚫', t: '«لم يلد ولم يولد»: ليس لله ولد ولا والد.' },
@@ -713,8 +714,8 @@ K.addLessons([
 { id: 'deen-07', s: 'deen', unit: 'القرآن الكريم', lv: 1, emoji: '📘', title: 'سورة الفاتحة',
   intro: 'نقرؤها في كل ركعة من صلاتنا. إنها أمّ الكتاب: سورة الفاتحة!',
   cards: [
-    { e: '📖', quran: true, t: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾' },
-    { e: '📖', quran: true, t: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾' },
+    { e: '📖', quran: true, ayat: { s: 1, from: 1, to: 4 }, t: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾' },
+    { e: '📖', quran: true, ayat: { s: 1, from: 5, to: 7 }, t: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾' },
     { e: '🙏', t: '«الحمد لله رب العالمين»: نشكر الله الذي خلق كل العوالم ويرعاها.' },
     { e: '🛤️', t: '«اهدنا الصراط المستقيم»: ندعو الله أن يدلّنا على الطريق الصحيح.' }],
   example: 'قال النبي ﷺ: «لا صلاةَ لمن لم يقرأ بفاتحة الكتاب».',
@@ -1599,7 +1600,7 @@ K.voiceSamples = [
       .replace(/\s*=\s*/g, ' يساوي ').replace(/\s*>\s*/g, ' أكبر من ').replace(/\s*<\s*/g, ' أصغر من ')
       .replace(/[\u{1F000}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}☀-➿⬀-⯿️‍⃣]/gu, ' ')
       .replace(/﴿\d+﴾|[﴾﴿]/g, ' ')
-      .replace(/\s+/g, ' ').trim();
+      .replace(/\s+/g, ' ').replace(/\s+([؟?!.،:])/g, '$1').trim();
   };
   /* تقسيم النص إلى جمل قصيرة: توقف طبيعي، وتجنّب انقطاع الجمل الطويلة في Chrome */
   AU.sentences = function (t) {
@@ -1614,9 +1615,24 @@ K.voiceSamples = [
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return ('0000000' + h.toString(16)).slice(-8);
   };
-  AU.manifest = {}; // {hash: 'narration/xxxx.mp3'} — فارغ حتى يتم اختيار الصوت وتوليد الملفات
+  /* مفتاح الملف المسجّل: الدور (راوٍ/سراج) + النص بعد التطبيع — نفس الدالة يستخدمها مولّد الصوت */
+  AU.role = (it) => (it && it.voice === 'siraj' ? 'siraj' : 'narrator');
+  AU.key = (role, t) => AU.hash(role + '|' + AU.clean(t));
+  AU.manifest = {}; // {key: 'narration/<القسم>/<key>.mp3'} — يُملأ بعد توليد الملفات
+  AU.hasRecorded = () => Object.keys(AU.manifest).length > 0;
+  AU.quran = null; // {reciter, name, files:{'112001':'quran/<reciter>/112001.mp3'}}
+  /* الأرقام والعمليات الحسابية تُقرأ كوحدات صغيرة (رقم، «زائد»، رقم...) حتى تُغطّى بملفات مسجّلة محدودة العدد */
+  const OPW = { '+': 'زائد', '−': 'ناقص', '-': 'ناقص', '×': 'ضرب', '÷': 'تقسيم', '=': 'يساوي' };
+  AU.mathUnits = function (t) {
+    const out = [];
+    String(t).split(/\s+/).forEach((w) => { if (OPW[w]) out.push(OPW[w]); else if (/^\d+$/.test(w)) out.push(w); else if (w === '؟') out.push('كم؟'); });
+    return out;
+  };
   AU.loadManifest = function () {
-    try { fetch(AU.base + 'narration/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {}).then((m) => { AU.manifest = m || {}; }).catch(() => {}); } catch (e) { /* اختياري */ }
+    try {
+      fetch(AU.base + 'narration/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {}).then((m) => { AU.manifest = (m && m.files) || m || {}; delete AU.manifest.files; }).catch(() => {});
+      fetch(AU.base + 'quran/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((m) => { AU.quran = m; }).catch(() => {});
+    } catch (e) { /* اختياري */ }
   };
 
   /* ---------- اختيار صوت الجهاز العربي الأفضل ---------- */
@@ -1698,7 +1714,14 @@ K.voiceSamples = [
     AU.stop();
     const st = S();
     if (st.tts === false && !opts.force) { if (opts.onDone) opts.onDone(false); return false; }
-    items = (items || []).filter((x) => x && AU.clean(x.text));
+    // كل نص يُقسَّم إلى جمل؛ الجملة هي وحدة الصوت المسجّل (وهي نفسها وحدات المولّد)
+    const exp = [];
+    (items || []).forEach((x) => {
+      if (!x) return;
+      const units = x.units || AU.sentences(x.text);
+      units.forEach((u, i) => { if (AU.clean(u)) exp.push(Object.assign({}, x, { text: u, units: null, pause: i === units.length - 1 ? x.pause : (x.pause === 0 ? 0 : 220) })); });
+    });
+    items = exp;
     if (!items.length) { if (opts.onDone) opts.onDone(true); return false; }
     const my = ++token; curItems = items; curIdx = 0; AU.speaking = true; duck(true); emit();
     const next = () => {
@@ -1723,9 +1746,12 @@ K.voiceSamples = [
     const fin = () => { if (finished) return; finished = true; clearTimeout(watchdog); if (!paused) done(); };
     const text = AU.clean(it.text);
     const rate = Math.max(0.5, Math.min(1.5, vol('rate', 0.9) || 0.9));
-    const file = AU.manifest[AU.hash(it.text)];
+    const key = AU.key(AU.role(it), it.text);
+    if (AU._onUnit) AU._onUnit({ role: AU.role(it), text: AU.clean(it.text), key: key });
+    const file = AU.manifest[key];
+    if (!file && AU.hasRecorded() && S().deviceFallback === false) { watchdog = setTimeout(fin, 150); return; } // «الأصوات المسجّلة فقط»
     if (file) { // ملف مسجّل مسبقًا: أعلى جودة، ويعمل دون إنترنت بعد تحميله
-      clipEl = new Audio(AU.base + file); clipEl.volume = vol('voiceVol', 1); clipEl.playbackRate = rate / 0.9;
+      clipEl = new Audio(AU.base + file); clipEl.volume = vol('voiceVol', 1); clipEl.playbackRate = Math.max(0.6, Math.min(1.4, rate / 0.9)); clipEl.preservesPitch = true;
       clipEl.onended = fin; clipEl.onerror = () => { clipEl = null; tts(text, it, rate, fin); };
       clipEl.play().catch(() => { clipEl = null; tts(text, it, rate, fin); });
       return;
@@ -1782,7 +1808,7 @@ K.voiceSamples = [
   const recent = {};
   AU.phrase = function (cat, name) {
     let list = AU.phrases[cat] || []; if (!list.length) return '';
-    if (name && AU.phrases[cat + 'Name'] && Math.random() < 0.5) { cat = cat + 'Name'; list = AU.phrases[cat]; }
+    if (name && !AU.hasRecorded() && AU.phrases[cat + 'Name'] && Math.random() < 0.5) { cat = cat + 'Name'; list = AU.phrases[cat]; }
     const r = recent[cat] || (recent[cat] = []);
     const pool = list.filter((p) => r.indexOf(p) < 0); const p = (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length || list.length))];
     r.push(p); if (r.length > Math.min(4, list.length - 1)) r.shift();
@@ -1816,7 +1842,8 @@ K.voiceSamples = [
   U.stopSpeak = () => K.audio.stop();
 
   /* ---------- رسائل واحتفالات ---------- */
-  U.toast = function (msg) {
+  U.toast = function (msg, opts) {
+    if (opts && opts.say) { const st = K.app && K.app.settings(); if (st && st.tts !== false) K.audio.play([{ text: opts.say === true ? msg : opts.say, voice: 'siraj' }]); }
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
     document.body.appendChild(t); setTimeout(() => t.classList.add('show'), 10);
     setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2600);
@@ -1873,9 +1900,10 @@ K.voiceSamples = [
       '<path d="M28 94 Q50 108 72 94 L68 106 Q50 116 32 106 Z" fill="#d97706"/>' +
       '</svg>';
   };
-  U.say = function (text, mood) {
+  /* فقاعة سراج. sayText: نص النطق إن اختلف عن المكتوب (مثل حذف اسم الطفل كي يُقرأ بالصوت المسجّل) */
+  U.say = function (text, mood, sayText) {
     return '<div class="guide">' + U.mascot(mood || 'happy', 64) + '<div class="bubble">' + U.esc(text) +
-      ' <button class="speak" data-say="' + U.esc(text) + '" aria-label="استمع">🔊</button></div></div>';
+      ' <button class="speak" data-voice="siraj" data-say="' + U.esc(sayText || text) + '" aria-label="استمع">🔊</button></div></div>';
   };
   U.praise = () => U.pick(['أحسنت! 🌟', 'رائع جدًا! 💎', 'ممتاز يا بطل! 🏆', 'إجابة ذكية! ✨', 'أنت نجم! ⭐', 'عمل عظيم! 🎉']);
   U.cheer = () => U.pick(['لا بأس، كل خطأ فرصة لنتعلم 💪', 'محاولة جميلة! لنتعلم معًا 🌱', 'قريب جدًا! تعال نفهمها 😊', 'الأبطال يتعلمون من الأخطاء 🦸']);
@@ -1903,10 +1931,11 @@ K.voiceSamples = [
   /* بناء طابور القراءة من عناصر الشاشة الفعلية بترتيبها الحالي (بعد الخلط العشوائي) */
   E.readItems = function (el, q) {
     const qt = U.$('.q-text', el);
-    const items = [{ text: q.q.replace('___', '...'), el: qt, pause: 750 }];
+    const isMath = q.id === 'gen-math';
+    const items = [isMath ? { text: q.q, units: AU.mathUnits(q.q), el: qt, pause: 750 } : { text: q.q.replace('___', '...'), el: qt, pause: 750 }];
     const optText = (b) => b.dataset.say || b.textContent;
     if (q.t === 'order') {
-      items[0].text += '. رتّب هذه العناصر';
+      items.push({ text: 'رتّب هذه العناصر.', pause: 500 });
       U.$$('.chip', el).forEach((b, i) => items.push({ text: 'العنصر ' + AU.ordinal(i) + ': ' + optText(b), el: b, pause: 500 }));
     } else if (q.t === 'match') {
       U.$$('[data-l]', el).forEach((b, i) => items.push({ text: (i ? '' : 'في الجهة الأولى: ') + optText(b), el: b, pause: 450 }));
@@ -2060,7 +2089,7 @@ K.voiceSamples = [
         const sayItems = [{ text: phrase, voice: 'siraj', el: U.$('.fb-phrase', fb), pause: 450 }];
         if (!ok) sayItems.push({ text: 'الإجابة الصحيحة: ' + E.spokenAnswer(q), el: U.$('.fb-ans', fb), pause: 400 });
         if (extraSay) sayItems.push({ text: extraSay, pause: 350 });
-        if (q.e) sayItems.push({ text: q.e, el: U.$('.explain', fb), pause: 200 });
+        if (q.e) sayItems.push(q.id === 'gen-math' ? { text: q.e, units: AU.mathUnits(q.e), el: U.$('.explain', fb), pause: 200 } : { text: q.e, el: U.$('.explain', fb), pause: 200 });
         U.$('[data-act=hear]', fb).onclick = () => AU.play(sayItems, { force: true });
         U.$('[data-act=next]', fb).onclick = () => { idx++; next(); };
         U.$('[data-act=next]', fb).focus({ preventScroll: true });
@@ -2127,6 +2156,8 @@ K.voiceSamples = [
   };
   G.patternQs = function (n) {
     const sets = [['🔴', '🔵', '🟢'], ['🍎', '🍌', '🍇'], ['⭐', '🌙', '☀️'], ['🐱', '🐶', '🐰'], ['🔺', '⬛', '⚪']];
+    const NAMES = { '🔴': 'أحمر', '🔵': 'أزرق', '🟢': 'أخضر', '🍎': 'تفاحة', '🍌': 'موزة', '🍇': 'عنب', '⭐': 'نجمة', '🌙': 'قمر', '☀️': 'شمس', '🐱': 'قطة', '🐶': 'كلب', '🐰': 'أرنب', '🔺': 'مثلث', '⬛': 'مربع', '⚪': 'دائرة' };
+    G.PATTERN_NAMES = NAMES;
     const out = [];
     for (let i = 0; i < n; i++) {
       const s = U.pick(sets); const kind = rnd(3);
@@ -2135,11 +2166,12 @@ K.voiceSamples = [
       const seq = []; for (let k = 0; k < len; k++) seq.push(unit[k % unit.length]);
       const ans = unit[len % unit.length];
       const o = [ans].concat(s.filter((x) => x !== ans).slice(0, 2));
-      out.push({ id: 'gen-pat', t: 'pic', q: seq.join('') + ' ماذا بعد؟', o: o, a: 0, e: 'النمط يتكرر: ' + unit.join(''), gen: true, s: 'thaka' });
+      out.push({ id: 'gen-pat', t: 'pic', q: seq.join('') + ' ماذا بعد؟', o: o, lab: o.map((x) => NAMES[x]), a: 0, e: 'النمط يتكرر: ' + unit.map((x) => NAMES[x]).join('، '), gen: true, s: 'thaka' });
     }
     return out;
   };
   function rnd(n) { return Math.floor(Math.random() * n); }
+  G.speakIntro = function (root) { const s = K.app && K.app.settings(); const b = U.$('.bubble', root); if (b && s && s.autoRead && s.tts !== false) setTimeout(() => { if (b.isConnected) K.audio.play([{ text: U.$('[data-say]', b).dataset.say, voice: 'siraj', el: b }]); }, 400); };
 
   /* ---------- بطاقات الذاكرة ---------- */
   G.memory = function (root, opts) {
@@ -2152,6 +2184,7 @@ K.voiceSamples = [
       U.say('اقلب بطاقتين، وحاول أن تجد الصورتين المتشابهتين!') +
       '<div class="mem-grid c' + (pairs === 6 ? 3 : 4) + '">' + cards.map((c, i) => '<button class="mem" data-i="' + i + '" aria-label="بطاقة"><span class="f">❓</span><span class="b">' + c + '</span></button>').join('') + '</div></div>';
     U.$('[data-act=quit]', root).onclick = () => opts.onFinish(null);
+    G.speakIntro(root);
     U.$$('.mem', root).forEach((b) => b.onclick = () => {
       if (lock || b.classList.contains('open') || b.classList.contains('done')) return;
       b.classList.add('open'); open.push(b); U.sfx('tap');
@@ -2181,12 +2214,12 @@ K.voiceSamples = [
     }
     let pos = 0, steps = 0; const goal = N * N - 1;
     root.innerHTML = '<div class="game"><div class="game-top"><button class="btn icon" data-act="quit">✖</button><b>🌀 متاهة الكنز</b><span class="moves">الخطوات: 0</span></div>' +
-      U.say('ساعد ' + opts.avatar + ' للوصول إلى الكنز 💎 باستخدام الأسهم!') +
+      U.say('ساعد صديقك للوصول إلى الكنز 💎 باستخدام الأسهم!') +
       '<div class="maze" style="--n:' + N + '">' + cells.map((c, i) => '<div class="cell" data-i="' + i + '" style="border-top-width:' + (c.w[0] ? 3 : 0) + 'px;border-left-width:' + (c.w[1] ? 3 : 0) + 'px;border-bottom-width:' + (c.w[2] ? 3 : 0) + 'px;border-right-width:' + (c.w[3] ? 3 : 0) + 'px"></div>').join('') + '</div>' +
       '<div class="pad"><button data-d="0">⬆️</button><div><button data-d="1">⬅️</button><button data-d="3">➡️</button></div><button data-d="2">⬇️</button></div></div>';
     // ملاحظة: الواجهة RTL، لذا عُكس اتجاه الجدران أفقيًا (اليمين البصري = العمود الأصغر)
     const draw = () => { U.$$('.cell', root).forEach((el, i) => el.textContent = i === pos ? opts.avatar : i === goal ? '💎' : ''); };
-    draw();
+    draw(); G.speakIntro(root);
     U.$('[data-act=quit]', root).onclick = () => { document.removeEventListener('keydown', key); opts.onFinish(null); };
     const move = (d) => {
       if (cells[pos].w[d]) { U.sfx('select'); return; }
@@ -2259,9 +2292,9 @@ K.voiceSamples = [
     p.badges = p.badges || {};
     const hp = A.helpers(p); const got = [];
     C.badges.forEach((b) => { if (!p.badges[b.id] && b.test(p, hp)) { p.badges[b.id] = now(); got.push(b); } });
-    got.forEach((b, i) => setTimeout(() => { U.toast('🏅 وسام جديد: ' + b.t + ' ' + b.e); U.sfx('badge'); if (i === 0) setTimeout(() => K.audio.siraj('badge'), 900); }, 1600 + i * 1600));
+    got.forEach((b, i) => setTimeout(() => { U.toast('🏅 وسام جديد: ' + b.t + ' ' + b.e); U.sfx('badge'); if (i === 0) setTimeout(() => K.audio.siraj('badge', { then: [{ text: 'وسام جديد: ' + b.t + '.', voice: 'siraj' }] }), 900); }, 1600 + i * 1600));
     const lv = K.levelInfo(p.xp).n;
-    if (p.lastLevel && lv > p.lastLevel) setTimeout(() => { U.sfx('levelup'); U.confetti(); U.toast('🚀 مستوى جديد: ' + K.levelInfo(p.xp).title); setTimeout(() => K.audio.siraj('levelUp'), 1200); }, 600 + got.length * 1700);
+    if (p.lastLevel && lv > p.lastLevel) setTimeout(() => { U.sfx('levelup'); U.confetti(); U.toast('🚀 مستوى جديد: ' + K.levelInfo(p.xp).title); setTimeout(() => K.audio.siraj('levelUp', { then: [{ text: 'مستوى جديد: ' + K.levelInfo(p.xp).title + '.', voice: 'siraj' }] }), 1200); }, 600 + got.length * 1700);
     p.lastLevel = lv;
     return got;
   }
@@ -2338,16 +2371,22 @@ K.voiceSamples = [
     return () => go.onclick();
   }
   const NARR = '<div class="narr-bar"><button class="btn speak-btn" data-n="play">🔊 استمع</button><button class="btn ghost" data-n="pause" disabled>⏸️ إيقاف</button></div>';
-  const quranBox = (c) => c.audio
-    ? '<div class="quran-bar"><button class="btn speak-btn" data-qa="1">▶️ استمع للتلاوة</button><button class="btn ghost" data-qa="3">🔁 كرّر 3 مرات للحفظ</button></div><p class="muted tiny">' + h(c.reciter || '') + '</p>'
-    : '<p class="muted small">📿 نص قرآني: لا نستخدم النطق الآلي لتلاوة القرآن. ستُضاف تلاوة مسجّلة مرخّصة بعد اعتمادها؛ وحتى ذلك الحين تُقرأ الآيات من المصحف مع أحد الوالدين.</p>';
+  /* التلاوة: ملفات آية بآية من مصدر مرخّص (audio/quran/manifest.json)، بلا أي نطق آلي */
+  const ayahList = (c) => { const out = []; if (!c.ayat) return out; for (let a = c.ayat.from; a <= c.ayat.to; a++) out.push(String(c.ayat.s).padStart(3, '0') + String(a).padStart(3, '0')); return out; };
+  const quranReady = (c) => { const q = K.audio.quran; return !!(q && q.files && ayahList(c).length && ayahList(c).every((k) => q.files[k])); };
+  const quranBox = (c) => quranReady(c)
+    ? '<div class="quran-bar"><button class="btn speak-btn" data-qa="1">▶️ استمع للتلاوة</button><button class="btn ghost" data-qa="3">🔁 كل آية 3 مرات للحفظ</button></div><p class="muted tiny">🎙️ ' + h(K.audio.quran.name || '') + ' — ' + h(K.audio.quran.source || '') + '</p>'
+    : '<p class="muted small">📿 نص قرآني: لا نستخدم النطق الآلي لتلاوة القرآن. ستظهر هنا التلاوة المسجّلة المرخّصة بعد تحميلها؛ وحتى ذلك الحين تُقرأ الآيات من المصحف مع أحد الوالدين.</p>';
   function wireQuran(el, c) {
-    if (!c.quran || !c.audio) return;
+    if (!c.quran || !quranReady(c)) return;
+    const files = ayahList(c).map((k) => K.audio.base + K.audio.quran.files[k]);
     $$('[data-qa]', el).forEach((b) => b.onclick = () => {
       K.audio.stop(); if (A._qa) A._qa.pause();
-      let k = +b.dataset.qa; const a = (A._qa = new Audio(K.audio.base + c.audio));
-      a.onended = () => { if (--k > 0) { a.currentTime = 0; setTimeout(() => a.play(), 1200); } };
-      a.play().catch(() => U.toast('تعذّر تشغيل التلاوة'));
+      const rep = +b.dataset.qa; let i = 0, n = 0;
+      const a = (A._qa = new Audio());
+      const play = () => { a.src = files[i]; a.play().catch(() => U.toast('تعذّر تشغيل التلاوة')); };
+      a.onended = () => { if (A._qa !== a) return; if (++n < rep) return setTimeout(play, 900); n = 0; if (++i < files.length) setTimeout(play, 500); };
+      play();
     });
   }
   const reviewTag = (L) => L && L.s === 'deen' && L.review !== 'approved' ? '<div class="review-tag">🟡 محتوى ديني قيد المراجعة الشرعية — نسخة تجريبية للأسرة وليس محتوى معتمدًا بعد</div>' : '';
@@ -2386,7 +2425,7 @@ K.voiceSamples = [
       const go = () => { const v = inp.value.trim(); if (!v) { inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 500); return; } st.name = v; st.step = 2; A.go('create', { st: st }, true); };
       $('#nx', el).onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
     } else if (st.step === 2) {
-      el.innerHTML = '<div class="pane">' + steps + U.say('أهلًا ' + st.name + '! كم عمرك؟') +
+      el.innerHTML = '<div class="pane">' + steps + U.say('أهلًا ' + st.name + '! كم عمرك؟', null, 'أهلًا بك! كم عمرك؟') +
         '<div class="grid ages">' + [4, 5, 6, 7, 8, 9, 10, 11, 12].map((a) => '<button class="btn age' + (st.age === a ? ' on' : '') + '" data-a="' + a + '">' + a + '</button>').join('') + '</div>' +
         '<div class="row"><button class="btn ghost" id="pv">→ السابق</button></div></div>';
       $$('[data-a]', el).forEach((b) => b.onclick = () => { st.age = +b.dataset.a; st.step = 3; A.go('create', { st: st }, true); });
@@ -2440,7 +2479,7 @@ K.voiceSamples = [
     p.diagDone = true; save();
     const el = view();
     el.innerHTML = '<div class="pane center">' + U.mascot('happy', 110) + '<h2>جاهز للمغامرة! 🎉</h2>' +
-      U.say('رائع يا ' + p.name + '! جهّزت لك رحلة تناسبك. ويمكنك دائمًا استكشاف كل العوالم بحرية.') +
+      U.say('رائع يا ' + p.name + '! جهّزت لك رحلة تناسبك. ويمكنك دائمًا استكشاف كل العوالم بحرية.', null, 'رائع! جهّزت لك رحلة تناسبك. ويمكنك دائمًا استكشاف كل العوالم بحرية.') +
       '<div class="place">' + C.sections.map((s) => '<div class="place-i" style="--c:' + s.color + '"><span>' + s.icon + '</span>' + h(s.title) + '<b>مستوى ' + p.placement[s.id] + '</b></div>').join('') + '</div>' +
       '<button class="btn primary huge" id="h">🏠 إلى الصفحة الرئيسية</button></div>';
     U.confetti(); U.sfx('win');
@@ -2496,7 +2535,7 @@ K.voiceSamples = [
     const L = K.levelInfo(p.xp); const wk = K.rewards.weekly(p, now()); if (wk.points) { save(); U.toast('🎯 أنجزت تحدي الأسبوع! +' + wk.points); U.confetti(); }
     const doneCount = plan.items.filter((it) => isDailyDone(p, plan, it)).length;
     const hr = new Date().getHours();
-    el.innerHTML = '<div class="pane">' + U.say((hr < 12 ? 'صباح الخير' : 'مساء الخير') + ' يا ' + p.name + '! ' + (doneCount === plan.items.length ? 'أنهيت مغامرة اليوم كلها، أنت بطل! 🏆' : 'هذه مغامرتك اليوم، حوالي 10 إلى 15 دقيقة.')) +
+    el.innerHTML = '<div class="pane">' + U.say((hr < 12 ? 'صباح الخير' : 'مساء الخير') + ' يا ' + p.name + '! ' + (doneCount === plan.items.length ? 'أنهيت مغامرة اليوم كلها، أنت بطل! 🏆' : 'هذه مغامرتك اليوم، حوالي 10 إلى 15 دقيقة.'), null, (hr < 12 ? 'صباح الخير' : 'مساء الخير') + '! ' + (doneCount === plan.items.length ? 'أنهيت مغامرة اليوم كلها، أنت بطل! 🏆' : 'هذه مغامرتك اليوم، حوالي 10 إلى 15 دقيقة.')) +
       '<div class="lvl card"><div class="lvl-row"><b>المستوى ' + L.n + ': ' + h(L.title) + '</b><span>' + (L.to ? (L.to - p.xp) + ' نقطة للمستوى التالي' : 'أعلى مستوى!') + '</span></div><div class="progress big"><i style="width:' + L.pct + '%"></i></div></div>' +
       '<h3 class="h">🗺️ مغامرة اليوم <small>' + doneCount + ' / ' + plan.items.length + '</small></h3><div class="daily">' +
       plan.items.map((it) => {
@@ -2521,7 +2560,7 @@ K.voiceSamples = [
       const it = JSON.parse(b.dataset.d);
       if (it.k === 'lesson') A.go('lesson', { id: it.id, daily: dkey(it) });
       else if (it.k === 'game') A.go('game', { g: it.g, daily: dkey(it) });
-      else if (it.k === 'review') { if (!due) { markDaily(p, dkey(it)); U.toast('لا توجد مراجعات الآن، أحسنت! ✅'); A.home('home'); } else A.go('review', { daily: dkey(it) }); }
+      else if (it.k === 'review') { if (!due) { markDaily(p, dkey(it)); U.toast('لا توجد مراجعات الآن، أحسنت! ✅', { say: true }); A.home('home'); } else A.go('review', { daily: dkey(it) }); }
       else if (it.k === 'qotd') A.go('session', { kind: 'qotd', daily: dkey(it) });
     });
     wire(el);
@@ -2586,9 +2625,10 @@ K.voiceSamples = [
       }).join('') + (u.ls.length >= 2 ? '<button class="btn ' + (allDone ? 'primary' : 'ghost') + ' wide unit-test" data-unit="' + h(u.n) + '">' + (p.awarded[ukey] ? '🏅 اختبار الوحدة (ناجح)' : allDone ? '📝 اختبار الوحدة (+100)' : '📝 اختبار الوحدة — أكمل الدروس أولًا') + '</button>' : '');
     });
     el.innerHTML = html + '</div>';
+    if (A.settings().autoRead && A.settings().tts !== false) setTimeout(() => { if (el.isConnected) K.audio.play([{ text: s.title + '. ' + s.world + '.', el: $('.sec-head', el), pause: 300 }, { text: 'المستوى ' + levelIn(p, s.id) + '.', pause: 200 }]); }, 300);
     $$('.unit-test', el).forEach((b) => b.onclick = () => {
       const u = units.find((x) => x.n === b.dataset.unit);
-      if (!u.ls.every((L) => done(p, L.id))) { U.toast('أكمل دروس هذه الوحدة أولًا 😊'); return; }
+      if (!u.ls.every((L) => done(p, L.id))) { U.toast('أكمل دروس هذه الوحدة أولًا 😊', { say: true }); return; }
       A.go('session', { kind: 'unit', s: s.id, unit: u.n });
     });
     $$('.lesson-i.adv', el).forEach((b) => { const g = b.dataset.go; b.removeAttribute('data-go'); b.onclick = () => {
@@ -2844,7 +2884,7 @@ K.voiceSamples = [
       let theme = 'all';
       $$('[data-id]', el).forEach((b) => b.onclick = () => { const id = b.dataset.id; if (sel.has(id)) sel.delete(id); else sel.add(id); b.classList.toggle('on'); });
       $$('[data-t]', el).forEach((b) => b.onclick = () => { $$('[data-t]', el).forEach((x) => x.classList.remove('on')); b.classList.add('on'); theme = b.dataset.t; });
-      $('#go', el).onclick = () => { if (sel.size < 2) { U.toast('اختر لاعبَين على الأقل'); return; } A.go('family', { mode: mode, ids: Array.from(sel), theme: theme }, true); };
+      $('#go', el).onclick = () => { if (sel.size < 2) { U.toast('اختر لاعبَين على الأقل', { say: true }); return; } A.go('family', { mode: mode, ids: Array.from(sel), theme: theme }, true); };
       wire(el); return;
     }
     // بناء الأدوار: كل لاعب يحصل على أسئلة من مستواه
@@ -2978,13 +3018,14 @@ K.voiceSamples = [
       '<button class="btn ghost wide" ' + goAttr('voices') + '>🎧 عينات الأصوات العربية (لاختيار الصوت النهائي)</button></div>' +
       tg2('motion', '✨ الحركات والاحتفالات') +
       '<div class="card">' + tg('timer', '⏱️ المؤقت في المسابقات', 'متوقف افتراضيًا، ولا يعمل أثناء قراءة السؤال') + '</div>' +
-      '<h3 class="h">📦 العمل دون إنترنت</h3><div class="card small"><p>✅ التطبيق والمؤثرات الصوتية محفوظة على الجهاز بعد أول فتح.</p><p>🗣️ صوت الراوي الحالي هو صوت الجهاز نفسه، ويعمل دون إنترنت إذا كان الصوت العربي مثبتًا.</p><p class="muted">🎧 حزم الصوت المسجّل لكل قسم ستتوفر للتحميل هنا بعد اختيار الصوت النهائي وتوليد الملفات.</p></div>' +
+      '<h3 class="h">📦 الصوت المسجّل والعمل دون إنترنت</h3><div class="card small" id="packs">' + packsHTML() + '</div>' +
       '<h3 class="h">💾 النسخ الاحتياطي</h3><div class="card"><p class="small">احفظ تقدّم <b>جميع الأطفال</b> في ملف، واستعده على هذا الجهاز أو جهاز آخر. ' + (last ? 'آخر نسخة: ' + K.dayKey(last) : '<b>لم تُحفظ أي نسخة بعد.</b>') + '</p>' +
       '<button class="btn primary wide" id="ex">⬇️ حفظ / مشاركة نسخة احتياطية</button><button class="btn ghost wide" id="cp">📋 نسخ رمز النسخة الاحتياطية</button>' +
       '<label class="btn ghost wide file">⬆️ استعادة من ملف<input type="file" accept="application/json,.json,text/plain" id="im" hidden></label><button class="btn ghost wide" id="ps">📥 استعادة من رمز منسوخ</button>' +
       '<p class="muted tiny">💡 على iPhone احفظ الملف في «الملفات» أو أرسله لنفسك. البيانات محفوظة أيضًا تلقائيًا في نسختين داخل المتصفح.</p></div>' +
       '<h3 class="h">👤 الملف الشخصي</h3><div class="card"><button class="btn ghost wide" id="ren">✏️ تعديل الاسم أو العمر</button><button class="btn ghost wide" id="rediag">🧭 إعادة اختبار تحديد المستوى</button><button class="btn danger wide" id="del">🗑️ حذف ملف ' + h(p.name) + ' وكل بياناته</button></div>' +
       '<h3 class="h">🔒 الخصوصية</h3><div class="card small"><p>كنوز لا يجمع بيانات شخصية، ولا يحتوي على إعلانات أو تتبع أو مشتريات أو محادثات. الأسماء والتقدم محفوظة على هذا الجهاز فقط، ولا تُرسل إلى أي خادم أو خدمة صوت.</p><p class="muted">الإصدار ' + K.VERSION + ' — نسخة تجريبية عائلية. المحتوى الديني بانتظار مراجعة مختص قبل أي نشر عام.</p></div></div>';
+    wirePacks(el);
     function tg2(k, l) { return '<div class="card">' + tg(k, l) + '</div>'; }
     $$('[data-k]', el).forEach((i) => i.onchange = () => { s[i.dataset.k] = i.checked; save(); if (!i.checked && (i.dataset.k === 'tts')) K.audio.stop(); if (i.dataset.k === 'motion') A.go('settings', {}, true); });
     $$('[data-r]', el).forEach((i) => i.onchange = () => { s[i.dataset.r] = +i.value; save(); if (i.dataset.r === 'sfxVol') U.sfx('correct'); if (i.dataset.r !== 'sfxVol') K.audio.say('هذه هي السرعة ومستوى الصوت الجديد.', { force: true }); });
@@ -3014,14 +3055,51 @@ K.voiceSamples = [
     wire(el);
   };
 
+  /* حزم الصوت لكل قسم: تُحمَّل إلى ذاكرة الجهاز لتعمل دون إنترنت */
+  const PACK_CACHE = 'kaudio-v1';
+  function packGroups() {
+    const g = {}; Object.values(K.audio.manifest).forEach((f) => { const sec = (f.split('/')[1] || 'عام'); (g[sec] = g[sec] || []).push(f); });
+    const q = K.audio.quran; if (q && q.files) g.quran = Object.values(q.files);
+    return g;
+  }
+  const PACK_NAMES = Object.assign({ common: 'التعليمات وسراج', quran: 'تلاوات القرآن' }, Object.fromEntries(C.sections.map((x) => [x.id, x.title])));
+  function packsHTML() {
+    const g = packGroups(); const keys = Object.keys(g);
+    const st = A.settings();
+    if (!keys.length) return '<p>✅ التطبيق والمؤثرات محفوظة على الجهاز بعد أول فتح.</p><p>🗣️ الراوي الآن هو صوت الجهاز. بعد توليد الصوت المسجّل ستظهر هنا حزمة لكل قسم لتحميلها.</p>';
+    return '<p>🎙️ الصوت المسجّل متوفر: ' + Object.keys(K.audio.manifest).length + ' مقطعًا. حمّل الحزم ليعمل الصوت دون إنترنت:</p>' +
+      keys.map((k) => '<div class="pack"><span>' + h(PACK_NAMES[k] || k) + ' <small>(' + g[k].length + ')</small></span><button class="btn small" data-pack="' + h(k) + '">⬇️ تحميل</button></div>').join('') +
+      '<label class="toggle"><span><b>🔇 الأصوات المسجّلة فقط</b><small>لا يُستخدم صوت الجهاز إطلاقًا؛ ما ليس له تسجيل يبقى صامتًا (مثل أسماء الأطفال والحساب السريع)</small></span><input type="checkbox" id="dfb"' + (st.deviceFallback === false ? ' checked' : '') + '><i></i></label>';
+  }
+  function wirePacks(el) {
+    const g = packGroups();
+    $$('[data-pack]', el).forEach((b) => b.onclick = async () => {
+      const files = g[b.dataset.pack]; if (!('caches' in window)) return U.toast('التخزين غير مدعوم في هذا المتصفح');
+      b.disabled = true; let done = 0;
+      try { const c = await caches.open(PACK_CACHE);
+        for (const f of files) { const url = K.audio.base + f; if (!(await c.match(url))) { const r = await fetch(url); if (r.ok) await c.put(url, r); } done++; if (done % 10 === 0) b.textContent = Math.round((done / files.length) * 100) + '%'; }
+        b.textContent = '✅ محمّلة'; } catch (e) { b.disabled = false; b.textContent = '⬇️ إعادة المحاولة'; U.toast('تعذّر التحميل، تحقق من الإنترنت'); }
+    });
+    const d = $('#dfb', el); if (d) d.onchange = () => { A.settings().deviceFallback = !d.checked; save(); };
+  }
+
   /* ===== عينات الأصوات: لاختيار الصوت قبل توليد الملفات (تعمل حتى بلا ملف طفل) ===== */
-  S.voices = function (el) {
-    const SM = K.voiceSamples || [];
+  S.voices = function (el, prm) {
+    if (!prm.loaded) { // عينات Google الحقيقية (إن وُلّدت) تُحمَّل أولًا
+      fetch(K.audio.base + 'samples/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).catch(() => null)
+        .then((m) => { if (cur.name === 'voices') A.go('voices', { loaded: true, m: m }, true); });
+      el.innerHTML = '<div class="pane center">' + U.mascot('wow', 90) + '<p>جارٍ تحميل العينات…</p></div>'; return;
+    }
+    let SM = (K.voiceSamples || []).slice();
+    if (prm.m && prm.m.voices && prm.m.voices.length) {
+      SM.splice(1, 0, { title: '🎙️ عينات حقيقية من Google Chirp 3 HD — اختر صوت الراوي وصوت سراج', note: 'كل صوت يقرأ النصوص الأربعة: سؤال بخياراته، وشرح، وقصة، وعبارة من سراج. أخبرني باسم الصوت الذي تريده للراوي، والذي تريده لسراج (يمكن أن يكونا الصوت نفسه).', files: true,
+        items: prm.m.voices.map((v) => ({ label: v.id + (/Aoede|Kore|Leda|Callirrhoe|Autonoe|Despina|Erinome|Gacrux|Laomedeia|Pulcherrima|Sulafat|Vindemiatrix|Zephyr|Achernar/.test(v.id) ? ' (صوت نسائي)' : ' (صوت رجالي)'), clips: v.clips.map((c, i) => ({ src: K.audio.base + c, title: (K.voiceScripts[i] || {}).label || '' })) })) });
+    }
     const vs = K.audio.voices();
     el.innerHTML = '<div class="pane">' + (P() ? backBtn() : '') + '<h2>🎧 عينات الأصوات العربية</h2>' +
       '<p class="small">استمع إلى النصوص الأربعة بكل صوت، ثم أخبرني باختيارك. <b>الصوت المختار سيُستخدم لتوليد كل ملفات الكلام مرة واحدة</b>، ثم يعمل دون إنترنت ولكل الأطفال دون تكلفة إضافية.</p>' +
       SM.map((g) => '<div class="card vs"><h3>' + h(g.title) + '</h3><p class="small muted">' + h(g.note) + '</p>' +
-        (g.files ? g.items.map((it) => '<div class="vs-row"><b>' + h(it.label) + '</b>' + it.clips.map((c) => '<audio controls preload="none" src="' + h(c.src) + '"></audio><small>' + h(c.title) + '</small>').join('') + '</div>').join('') : '') +
+        (g.files ? g.items.map((it) => '<details class="vs-row"><summary><b>🎧 ' + h(it.label) + '</b></summary>' + it.clips.map((c) => '<small>' + h(c.title) + '</small><audio controls preload="none" src="' + h(c.src) + '"></audio>').join('') + '</details>').join('') : '') +
         (g.device ? '<div class="vs-device">' + (vs.length ? '<select class="input" id="dv">' + vs.map((v) => '<option value="' + h(v.name) + '">' + h(v.name) + ' — ' + h(v.lang) + '</option>').join('') + '</select>' : '<p class="warn small">لا يوجد صوت عربي مثبت على هذا الجهاز.</p>') +
           (K.voiceScripts || []).map((t, i) => '<button class="btn ghost wide" data-ds="' + i + '">▶️ ' + h(t.label) + '</button>').join('') + '</div>' : '') +
         (g.links ? '<ul class="small">' + g.links.map((l) => '<li><a href="' + h(l[1]) + '" target="_blank" rel="noopener">' + h(l[0]) + '</a></li>').join('') + '</ul>' : '') + '</div>').join('') +

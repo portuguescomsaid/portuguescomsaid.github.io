@@ -1,0 +1,67 @@
+# توليد الصوت المسجّل لتطبيق كنوز (Google Cloud TTS — Chirp 3 HD). يعمل يدويًا فقط من تبويب Actions.
+# المفتاح في Secrets باسم GOOGLE_TTS_API_KEY ولا يظهر في أي ملف أو سجل.
+name: konoz-voice
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'plan = حساب فقط بلا أي طلب | samples = عينات للاختيار | generate = توليد الجديد فقط'
+        required: true
+        default: plan
+        type: choice
+        options: [plan, samples, generate]
+      voices:
+        description: 'للعينات: أسماء الأصوات مفصولة بفواصل'
+        required: false
+        default: 'Aoede,Kore,Leda,Callirrhoe,Charon,Puck,Orus,Achird'
+      narrator:
+        description: 'للتوليد: صوت الراوي (مثل Aoede)'
+        required: false
+      siraj:
+        description: 'للتوليد: صوت سراج (مثل Puck)'
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: konoz-content
+  cancel-in-progress: false
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: konoz-src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: تثبيت اختيار الأصوات
+        if: ${{ inputs.mode == 'generate' }}
+        env:
+          NARRATOR: ${{ inputs.narrator }}
+          SIRAJ: ${{ inputs.siraj }}
+        run: |
+          node -e '
+            const ok = (v) => /^[A-Za-z]+$/.test(v || "");
+            const n = process.env.NARRATOR, s = process.env.SIRAJ;
+            const fs = require("fs"); const prev = fs.existsSync("tools/tts/voices.json") ? JSON.parse(fs.readFileSync("tools/tts/voices.json")) : null;
+            if (!n && !s && prev) { console.log("الأصوات الحالية:", prev); process.exit(0); }
+            if (!ok(n) || !ok(s)) { console.error("اكتب اسمي الصوتين مثل Aoede و Puck"); process.exit(1); }
+            fs.writeFileSync("tools/tts/voices.json", JSON.stringify({ narrator: "ar-XA-Chirp3-HD-" + n, siraj: "ar-XA-Chirp3-HD-" + s }, null, 1));
+            console.log("تم اختيار:", n, s);'
+      - name: تشغيل المولّد
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          VOICES: ${{ inputs.voices }}
+        run: node tools/tts/generate.mjs "$MODE" "$VOICES"
+      - name: بناء التطبيق ونشره
+        if: ${{ inputs.mode != 'plan' }}
+        run: |
+          node tools/build.mjs
+          rm -rf ../konoz && cp -r dist ../konoz
+          cd ..
+          git config user.name "konoz-bot"; git config user.email "konoz-bot@users.noreply.github.com"
+          git add konoz konoz-src/src/audio konoz-src/tools/tts/voices.json 2>/dev/null || git add konoz konoz-src/src/audio
+          git diff --cached --quiet && echo "لا تغييرات" || (git commit -q -m "konoz: ${{ inputs.mode }} audio" && git push)

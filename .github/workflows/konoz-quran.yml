@@ -1,0 +1,51 @@
+# تنزيل تلاوات القرآن (آية بآية) من مجمع الملك فهد وإضافة آيات السور المطلوبة إلى كنوز تلقائيًا. يدوي فقط.
+name: konoz-quran
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'list = عرض ملفات التلاوات المتاحة | install = تنزيل وتثبيت'
+        required: true
+        default: list
+        type: choice
+        options: [list, install]
+      zip_url:
+        description: 'اختياري: رابط ملف zip «آيات» من القائمة (فارغ = اختيار تلقائي للحذيفي/حفص)'
+        required: false
+      surahs:
+        description: 'أرقام السور المطلوبة'
+        required: false
+        default: '1,108,112,113,114'
+permissions:
+  contents: write
+concurrency:
+  group: konoz-content
+  cancel-in-progress: false
+jobs:
+  quran:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: konoz-src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg unzip
+        if: ${{ inputs.mode == 'install' }}
+      - name: تشغيل
+        env:
+          MODE: ${{ inputs.mode }}
+          ZIP_URL: ${{ inputs.zip_url }}
+          KONOZ_SURAHS: ${{ inputs.surahs }}
+        run: node tools/quran/install.mjs "$MODE" "$ZIP_URL"
+      - name: بناء التطبيق ونشره
+        if: ${{ inputs.mode == 'install' }}
+        run: |
+          node tools/build.mjs
+          rm -rf ../konoz && cp -r dist ../konoz
+          cd ..
+          git config user.name "konoz-bot"; git config user.email "konoz-bot@users.noreply.github.com"
+          git add konoz konoz-src/src/audio
+          git diff --cached --quiet && echo "لا تغييرات" || (git commit -q -m "konoz: Quran recitations" && git push)
