@@ -11,34 +11,47 @@
     {
      "id": "q",
      "label": "سؤال مع خياراته",
-     "src": "samples/chatterbox/default/q.mp3"
+     "src": "samples/chatterbox/default/q.mp3",
+     "heard": "كم عدد أركان الإسلام؟  الخيار الأول ثلاثة أركان  الخيار الثاني خمسة أركان  الخيار الثالث سبعة أركان  الخيار الرابع عشرة أركان",
+     "cer": 0.0
     },
     {
      "id": "sci",
      "label": "معلومة علمية",
-     "src": "samples/chatterbox/default/sci.mp3"
+     "src": "samples/chatterbox/default/sci.mp3",
+     "heard": "الشمس نجم كبير تعطينا الضوء والحرارة ويدور حولها ثمانية كواكب أقربها إليها عطارد وأكبرها المشتري أما القمر فلا يضيء بنفسه بل يعكس ضوء الشمس",
+     "cer": 0.0
     },
     {
      "id": "deen",
      "label": "معلومة دينية",
-     "src": "samples/chatterbox/default/deen.mp3"
+     "src": "samples/chatterbox/default/deen.mp3",
+     "heard": "أركان الإسلام خمسة الشهادتان وإقام الصلاة وإيتاء الزكاة وصوم رمضان وحجز البيت لمن استطاع  قال النبي صلى الله عليه وسلم بني الإسلام على حمص",
+     "cer": 0.027
     },
     {
      "id": "story",
      "label": "قصة قصيرة",
-     "src": "samples/chatterbox/default/story.mp3"
+     "src": "samples/chatterbox/default/story.mp3",
+     "heard": "حطل مطر غزيل على الظابة  فانكسر الجسر الخشبي الصغير  وقفت سلم السلحفات حزينة  فبيتها على الضفة الأخرى  رجاء السنجاب ساني وقال  أنا أجمع الأقصان وعمل جميعا حتى المساء  فصار عندهم جسر جديد أقوى من القديم",
+     "cer": 0.061
     },
     {
      "id": "siraj",
      "label": "عبارة من سراج",
-     "src": "samples/chatterbox/default/siraj.mp3"
+     "src": "samples/chatterbox/default/siraj.mp3",
+     "heard": "مرحبا يا بطل هل أنت مستعد لمغامرة جديدة؟  أحسنت إجابة رائعة وأنا ثخور بك",
+     "cer": 0.018
     },
     {
      "id": "nums",
      "label": "أرقام وكلمات مشكّلة",
-     "src": "samples/chatterbox/default/nums.mp3"
+     "src": "samples/chatterbox/default/nums.mp3",
+     "heard": "في اليوم 24 ساعة  وفي الساعة 60 دقيقة  ومجموع ركعات الفرائد 17 ركعة  وارتفاع جبل إيفرسيد نحو 8849 مجن  اقرأوا معي العلم نور والصدق كنزن",
+     "cer": 0.061
     }
-   ]
+   ],
+   "accuracy": 97
   },
   {
    "id": "chatterbox/lively",
@@ -51,9 +64,12 @@
     {
      "id": "siraj",
      "label": "عبارة من سراج",
-     "src": "samples/chatterbox/lively/siraj.mp3"
+     "src": "samples/chatterbox/lively/siraj.mp3",
+     "heard": "مرحباً يا بطل، هل أنت مستعد لمقامرة جديدة؟  أحسنت، إجابة رائعة وأنا فخور بك",
+     "cer": 0.018
     }
-   ]
+   ],
+   "accuracy": 98
   }
  ]
 }

@@ -1,0 +1,26 @@
+{
+ "voices": [
+  {
+   "id": "silma/ref",
+   "engine": "silma",
+   "title": "SILMA TTS — الصوت المرجعي",
+   "desc": "نموذج عربي فصيح يدعم التشكيل، صوت رجالي هادئ",
+   "license": "أوزان Apache-2.0 وكود MIT",
+   "siraj": false,
+   "seconds": 0,
+   "clips": [],
+   "accuracy": null
+  },
+  {
+   "id": "silma/ref-siraj",
+   "engine": "silma",
+   "title": "SILMA TTS — بنبرة مرفوعة وأسرع قليلًا (لسراج)",
+   "desc": "نفس الصوت مع رفع النبرة",
+   "license": "أوزان Apache-2.0 وكود MIT",
+   "siraj": true,
+   "seconds": 0,
+   "clips": [],
+   "accuracy": null
+  }
+ ]
+}

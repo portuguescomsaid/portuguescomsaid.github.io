@@ -11,34 +11,47 @@
     {
      "id": "q",
      "label": "سؤال مع خياراته",
-     "src": "samples/chatterbox/default/q.mp3"
+     "src": "samples/chatterbox/default/q.mp3",
+     "heard": "كم عدد أركان الإسلام؟  الخيار الأول ثلاثة أركان  الخيار الثاني خمسة أركان  الخيار الثالث سبعة أركان  الخيار الرابع عشرة أركان",
+     "cer": 0.0
     },
     {
      "id": "sci",
      "label": "معلومة علمية",
-     "src": "samples/chatterbox/default/sci.mp3"
+     "src": "samples/chatterbox/default/sci.mp3",
+     "heard": "الشمس نجم كبير تعطينا الضوء والحرارة ويدور حولها ثمانية كواكب أقربها إليها عطارد وأكبرها المشتري أما القمر فلا يضيء بنفسه بل يعكس ضوء الشمس",
+     "cer": 0.0
     },
     {
      "id": "deen",
      "label": "معلومة دينية",
-     "src": "samples/chatterbox/default/deen.mp3"
+     "src": "samples/chatterbox/default/deen.mp3",
+     "heard": "أركان الإسلام خمسة الشهادتان وإقام الصلاة وإيتاء الزكاة وصوم رمضان وحجز البيت لمن استطاع  قال النبي صلى الله عليه وسلم بني الإسلام على حمص",
+     "cer": 0.027
     },
     {
      "id": "story",
      "label": "قصة قصيرة",
-     "src": "samples/chatterbox/default/story.mp3"
+     "src": "samples/chatterbox/default/story.mp3",
+     "heard": "حطل مطر غزيل على الظابة  فانكسر الجسر الخشبي الصغير  وقفت سلم السلحفات حزينة  فبيتها على الضفة الأخرى  رجاء السنجاب ساني وقال  أنا أجمع الأقصان وعمل جميعا حتى المساء  فصار عندهم جسر جديد أقوى من القديم",
+     "cer": 0.061
     },
     {
      "id": "siraj",
      "label": "عبارة من سراج",
-     "src": "samples/chatterbox/default/siraj.mp3"
+     "src": "samples/chatterbox/default/siraj.mp3",
+     "heard": "مرحبا يا بطل هل أنت مستعد لمغامرة جديدة؟  أحسنت إجابة رائعة وأنا ثخور بك",
+     "cer": 0.018
     },
     {
      "id": "nums",
      "label": "أرقام وكلمات مشكّلة",
-     "src": "samples/chatterbox/default/nums.mp3"
+     "src": "samples/chatterbox/default/nums.mp3",
+     "heard": "في اليوم 24 ساعة  وفي الساعة 60 دقيقة  ومجموع ركعات الفرائد 17 ركعة  وارتفاع جبل إيفرسيد نحو 8849 مجن  اقرأوا معي العلم نور والصدق كنزن",
+     "cer": 0.061
     }
-   ]
+   ],
+   "accuracy": 97
   },
   {
    "id": "chatterbox/lively",
@@ -51,9 +64,12 @@
     {
      "id": "siraj",
      "label": "عبارة من سراج",
-     "src": "samples/chatterbox/lively/siraj.mp3"
+     "src": "samples/chatterbox/lively/siraj.mp3",
+     "heard": "مرحباً يا بطل، هل أنت مستعد لمقامرة جديدة؟  أحسنت، إجابة رائعة وأنا فخور بك",
+     "cer": 0.018
     }
-   ]
+   ],
+   "accuracy": 98
   },
   {
    "id": "piper/kareem",
@@ -66,34 +82,47 @@
     {
      "id": "q",
      "label": "سؤال مع خياراته",
-     "src": "samples/piper/kareem/q.mp3"
+     "src": "samples/piper/kareem/q.mp3",
+     "heard": "كم عدد أركان الإسلام؟  الخيار الأول ثلاثة أركان  الخيار الثاني خمسة أركان  الخيار الثالث سبعة أركان  الخيار الرابع عشرة أركان",
+     "cer": 0.0
     },
     {
      "id": "sci",
      "label": "معلومة علمية",
-     "src": "samples/piper/kareem/sci.mp3"
+     "src": "samples/piper/kareem/sci.mp3",
+     "heard": "الشمس نجم كبير تعطين الضوء والحرارة ويدور حولها ثمانية كواكب أقربها إليها عطار وأكبرها المشتري أما القمر فلا يضيء بنفسه بل يعكس ضوء الشمس",
+     "cer": 0.017
     },
     {
      "id": "deen",
      "label": "معلومة دينية",
-     "src": "samples/piper/kareem/deen.mp3"
+     "src": "samples/piper/kareem/deen.mp3",
+     "heard": "أركان الإسلام خمسة الشهادتان وإقام الصلاة وإيتاء الزكاة وصوم رمضان وحج البيت لمن استطاع  قال النبي صلى الله عليه وسلم بني الإسلام على خمس",
+     "cer": 0.0
     },
     {
      "id": "story",
      "label": "قصة قصيرة",
-     "src": "samples/piper/kareem/story.mp3"
+     "src": "samples/piper/kareem/story.mp3",
+     "heard": "هطل مطر غزير على الغابة فانكسر الجسر الخشبي الصغير  وقفت سلم السلحفات حزينة فبيتها على الضفة الأخرى  فجاء السنجاب سامي وقال أنا أجمع الأغصان  وعملوا جميعا حتى المساء فصار عندهم جسر جديد أقوى من القديم",
+     "cer": 0.012
     },
     {
      "id": "siraj",
      "label": "عبارة من سراج",
-     "src": "samples/piper/kareem/siraj.mp3"
+     "src": "samples/piper/kareem/siraj.mp3",
+     "heard": "مرحبا يا بطل، هل أنت مستعد لمغامرة جديدة؟  أحسنت، إجابة رائعة وأنا فخور بك",
+     "cer": 0.0
     },
     {
      "id": "nums",
      "label": "أرقام وكلمات مشكّلة",
-     "src": "samples/piper/kareem/nums.mp3"
+     "src": "samples/piper/kareem/nums.mp3",
+     "heard": "في اليوم اربعة وعشرون ساعة، وفي الساعة ستون دقيقة، ومجموع وكعات الفرائض سبعة عشر ركعة، وارتفاع جبل إيفرست نحو ثمانية آلاف وثمانمائة وتسعة وأربعون متراً، اقرأ معي العلم نور والصدق كنز.",
+     "cer": 0.007
     }
-   ]
+   ],
+   "accuracy": 99
   },
   {
    "id": "piper/kareem-siraj",
@@ -106,9 +135,34 @@
     {
      "id": "siraj",
      "label": "عبارة من سراج",
-     "src": "samples/piper/kareem-siraj/siraj.mp3"
+     "src": "samples/piper/kareem-siraj/siraj.mp3",
+     "heard": "مرحباً يا بطل، هل أنت مستعد لمغامرة جديدة؟  أحسنت، إجابة رائعة، وأنا فخور بك",
+     "cer": 0.0
     }
-   ]
+   ],
+   "accuracy": 100
+  },
+  {
+   "id": "silma/ref",
+   "engine": "silma",
+   "title": "SILMA TTS — الصوت المرجعي",
+   "desc": "نموذج عربي فصيح يدعم التشكيل، صوت رجالي هادئ",
+   "license": "أوزان Apache-2.0 وكود MIT",
+   "siraj": false,
+   "seconds": 0,
+   "clips": [],
+   "accuracy": null
+  },
+  {
+   "id": "silma/ref-siraj",
+   "engine": "silma",
+   "title": "SILMA TTS — بنبرة مرفوعة وأسرع قليلًا (لسراج)",
+   "desc": "نفس الصوت مع رفع النبرة",
+   "license": "أوزان Apache-2.0 وكود MIT",
+   "siraj": true,
+   "seconds": 0,
+   "clips": [],
+   "accuracy": null
   }
  ],
  "scripts": [
