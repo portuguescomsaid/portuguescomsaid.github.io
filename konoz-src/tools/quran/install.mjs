@@ -28,7 +28,12 @@ async function links() {
 function around(html, i) { return html.slice(Math.max(0, i - 400), i).replace(/<[^>]+>/g, ' ').replace(/[{}"\[\]\\]+/g, ' ').replace(/\s+/g, ' ').slice(-160); }
 async function main() {
   const mode = process.argv[2] || 'list';
-  const all = await links();
+  let all = await links();
+  try { // روابط استخرجها المتصفح (discover.py) إن وُجدت
+    const ext = JSON.parse(fs.readFileSync('/tmp/kfgqpc-links.json', 'utf8')).map((l) => ({ page: l.page, title: (l.context || '') + ' ' + (l.text || ''), url: l.url, label: l.text || '' }));
+    all = ext.concat(all);
+  } catch (e) {}
+  all = all.filter((l) => !/\.mp3(\?|$)/i.test(l.url));
   if (mode === 'list') { all.forEach((l) => console.log(`${l.title} | ${l.label} | ${l.url}`)); if (!all.length) console.log('لم يُعثر على روابط zip.'); return; }
   let url = process.argv[3]; let title = 'تلاوة مجمع الملك فهد';
   if (!url) {

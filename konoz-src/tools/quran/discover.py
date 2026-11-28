@@ -1,0 +1,29 @@
+"""يفتح صفحات تلاوات مجمع الملك فهد في متصفح حقيقي (الموقع يحمّل الروابط بجافاسكربت) ويستخرج روابط ملفات التحميل.
+الناتج: /tmp/kfgqpc-links.json  [{url, text, context}]"""
+import json, re
+from playwright.sync_api import sync_playwright
+PAGES = ['https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/', 'https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/page/2/',
+         'https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/page/3/']
+FILE = re.compile(r'\.(zip|rar|7z|mp3)(\?|$)', re.I)
+out, seen, details = [], set(), []
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(user_agent='Mozilla/5.0 (X11; Linux x86_64) Chrome/130 Safari/537.36')
+    net = []; pg.on('response', lambda r: net.append(r.url))
+    def harvest(url):
+        try: pg.goto(url, wait_until='networkidle', timeout=90000)
+        except Exception as e: print('timeout', url, e)
+        pg.wait_for_timeout(2500)
+        for a in pg.query_selector_all('a[href]'):
+            h = a.get_attribute('href') or ''; full = pg.evaluate('(h) => new URL(h, location.href).href', h)
+            ctx = pg.evaluate('(el) => { let n = el; for (let i = 0; i < 6 && n.parentElement; i++) n = n.parentElement; return n.innerText.slice(0, 300); }', a)
+            if FILE.search(full) and full not in seen: seen.add(full); out.append({'url': full, 'text': (a.inner_text() or '').strip(), 'context': ctx.replace('\n', ' '), 'page': url})
+            elif re.search(r'qurancomplex\.gov\.sa/(en/)?(\?p=\d+|[^/?#]*(huth|hudh|reading|recit|sheikh|audio)[^/?#]*/?$)', full, re.I) and full not in details: details.append(full)
+    for u in PAGES: harvest(u)
+    print('details:', details[:20])
+    for d in details[:25]: harvest(d)
+    for u in net:
+        if FILE.search(u) and u not in seen: seen.add(u); out.append({'url': u, 'text': '(network)', 'context': '', 'page': ''})
+    b.close()
+for o in out: print('•', o['url'], '|', o['text'], '|', o['context'][:160])
+json.dump(out, open('/tmp/kfgqpc-links.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print(len(out), 'links')

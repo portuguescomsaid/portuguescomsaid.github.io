@@ -34,10 +34,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg unzip p7zip-full
         if: ${{ inputs.mode != 'list' }}
-      - name: عرض التلاوات المتاحة
-        run: node tools/quran/install.mjs list || true
+      - name: استخراج روابط التحميل بمتصفح حقيقي
+        run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null && python tools/quran/discover.py || true
       - name: تشغيل
         env:
           MODE: ${{ inputs.mode || 'install' }}
