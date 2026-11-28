@@ -1,2 +1,2 @@
-lab-run: 2
-engines: piper,silma,chatterbox
+lab-run: 3
+engines: silma

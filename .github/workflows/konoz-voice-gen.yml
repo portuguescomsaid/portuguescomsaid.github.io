@@ -1,0 +1,101 @@
+# التوليد الشامل لصوت كنوز بنماذج مفتوحة المصدر على خوادم GitHub المجانية، موزّعًا على شرائح متوازية.
+# يُشغَّل بتعديل konoz-src/tools/tts/lab/generate.txt (narrator / siraj / shards). يولّد الجديد فقط.
+name: konoz-voice-gen
+on:
+  workflow_dispatch:
+  push:
+    paths: ['konoz-src/tools/tts/lab/generate.txt']
+permissions:
+  contents: write
+concurrency:
+  group: konoz-content
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      narrator: ${{ steps.p.outputs.narrator }}
+      siraj: ${{ steps.p.outputs.siraj }}
+      shards: ${{ steps.p.outputs.shards }}
+      n: ${{ steps.p.outputs.n }}
+      engines: ${{ steps.p.outputs.engines }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          f=konoz-src/tools/tts/lab/generate.txt
+          nar=$(grep -oP '^narrator:\s*\K\S+' $f); sir=$(grep -oP '^siraj:\s*\K\S+' $f); n=$(grep -oP '^shards:\s*\K\d+' $f || echo 8)
+          python3 -c "import sys,re; [sys.exit('bad voice') for v in sys.argv[1:] if not re.fullmatch(r'[a-z]+/[a-z-]+', v)]" "$nar" "$sir"
+          echo "narrator=$nar" >> $GITHUB_OUTPUT; echo "siraj=$sir" >> $GITHUB_OUTPUT; echo "n=$n" >> $GITHUB_OUTPUT
+          echo "shards=$(python3 -c "import json;print(json.dumps(list(range($n))))")" >> $GITHUB_OUTPUT
+          echo "engines=$(echo "${nar%%/*} ${sir%%/*}" | tr ' ' '\n' | sort -u | tr '\n' ' ')" >> $GITHUB_OUTPUT
+  gen:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: for e in ${{ needs.plan.outputs.engines }}; do bash konoz-src/tools/tts/lab/install.sh $e; done
+      - name: توليد الشريحة ${{ matrix.shard }}
+        working-directory: konoz-src
+        run: |
+          node tools/tts/corpus.mjs
+          M=src/audio/narration/manifest.json
+          python3 -c "import json,sys;m=json.load(open('$M'));v=m.get('voices') or {};sys.exit(0 if v.get('narrator')=='${{ needs.plan.outputs.narrator }}' and v.get('siraj')=='${{ needs.plan.outputs.siraj }}' else 1)" || echo '{}' > /tmp/empty.json
+          [ -f /tmp/empty.json ] && M=/tmp/empty.json
+          python tools/tts/lab/gen.py ${{ needs.plan.outputs.narrator }} ${{ needs.plan.outputs.siraj }} ${{ matrix.shard }} ${{ needs.plan.outputs.n }} tools/tts/corpus.json $M ../out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'part-${{ matrix.shard }}', path: out, if-no-files-found: ignore }
+  merge:
+    needs: [plan, gen]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - name: دمج المقاطع في التطبيق
+        run: |
+          A=konoz-src/src/audio; M=$A/narration/manifest.json
+          python3 - <<'PY'
+          import json, glob, os, shutil
+          A='konoz-src/src/audio'; M=A+'/narration/manifest.json'
+          nar, sir = '${{ needs.plan.outputs.narrator }}', '${{ needs.plan.outputs.siraj }}'
+          old = json.load(open(M)) if os.path.exists(M) else {}
+          same = (old.get('voices') or {}) == {'narrator': nar, 'siraj': sir}
+          files = old.get('files', {}) if same else {}
+          if not same:
+              for d in glob.glob(A+'/narration/*/'): shutil.rmtree(d)
+          for part in glob.glob('dl/part-*/part-*.json'):
+              base = os.path.dirname(part)
+              for k, rel in json.load(open(part)).items():
+                  os.makedirs(os.path.dirname(os.path.join(A, rel)), exist_ok=True)
+                  shutil.copy(os.path.join(base, rel), os.path.join(A, rel)); files[k] = rel
+          json.dump({'voices': {'narrator': nar, 'siraj': sir}, 'files': files}, open(M, 'w'))
+          print('clips:', len(files))
+          PY
+      - name: فحص النطق بعيّنة (Whisper)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg >/dev/null; pip install -q faster-whisper num2words
+          cd konoz-src && node tools/tts/corpus.mjs && python tools/tts/lab/qa.py src/audio/narration tools/tts/corpus.json 40
+      - name: بناء ونشر
+        run: |
+          cd konoz-src && node tools/build.mjs && rm -rf ../konoz && cp -r dist ../konoz && cd ..
+          git config user.name "konoz-bot"; git config user.email "konoz-bot@users.noreply.github.com"
+          git add konoz konoz-src/src/audio
+          git diff --cached --quiet && echo "لا تغييرات" || (git commit -q -m "konoz: recorded narration (${{ needs.plan.outputs.narrator }} + ${{ needs.plan.outputs.siraj }})" && for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done)

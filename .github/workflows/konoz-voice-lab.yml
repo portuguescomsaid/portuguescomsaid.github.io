@@ -61,18 +61,12 @@ jobs:
         with: { python-version: '3.11' }
       - uses: actions/download-artifact@v4
         with: { path: dl }
-      - name: تقييم دقة النطق آليًا (Whisper large-v3)
-        continue-on-error: true
-        run: |
-          sudo apt-get install -y -q ffmpeg >/dev/null
-          pip install -q faster-whisper num2words
-          mkdir -p evalroot && for d in dl/samples-*; do [ -d "$d" ] && cp -r "$d" evalroot/${d#dl/samples-}; done
-          python konoz-src/tools/tts/lab/eval.py evalroot
-          for d in evalroot/*; do rm -rf "dl/samples-$(basename $d)"; cp -r "$d" "dl/samples-$(basename $d)"; done
       - name: دمج ونشر
         run: |
           mkdir -p konoz-src/src/audio/samples
           for d in dl/samples-*; do [ -d "$d" ] && e=${d#dl/samples-} && rm -rf konoz-src/src/audio/samples/$e && cp -r "$d" konoz-src/src/audio/samples/$e; done
+          # تقييم دقة النطق آليًا لكل العينات (Whisper large-v3)
+          (sudo apt-get update -q >/dev/null && sudo apt-get install -y -q ffmpeg >/dev/null && pip install -q faster-whisper num2words && python konoz-src/tools/tts/lab/eval.py konoz-src/src/audio/samples) || echo "تعذّر التقييم"
           python3 konoz-src/tools/tts/lab/merge.py konoz-src/src/audio/samples
           cd konoz-src && node tools/build.mjs && rm -rf ../konoz && cp -r dist ../konoz && cd ..
           git config user.name "konoz-bot"; git config user.email "konoz-bot@users.noreply.github.com"

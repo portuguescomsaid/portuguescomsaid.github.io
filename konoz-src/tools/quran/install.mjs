@@ -7,32 +7,33 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = path.join(ROOT, 'src/audio/quran');
 const SURAHS = (process.env.KONOZ_SURAHS || '1,108,112,113,114').split(',').map((x) => +x);
 const PAGES = ['https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/', 'https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/page/2/', 'https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/page/3/', 'https://qurancomplex.gov.sa/category/kfgqpc-quran-audio/'];
+// الموقع مبني بـ Next.js: الروابط داخل بيانات JSON مضمّنة، لذلك نبحث في النص الخام كله (مع فك الترميز)
+const UA = { headers: { 'User-Agent': 'Mozilla/5.0 (konoz-installer)' } };
+const unesc = (t) => t.replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/&amp;/g, '&');
+async function get(u) { try { const r = await fetch(u, UA); return r.ok ? unesc(await r.text()) : ''; } catch (e) { return ''; } }
 async function links() {
-  const found = [];
+  const found = []; const seen = new Set(); const posts = new Set();
   for (const u of PAGES) {
-    try {
-      const html = await (await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 konoz-installer' } })).text();
-      // نقسم الصفحة إلى مقالات حتى نعرف اسم القارئ لكل رابط
-      const hrefs = [...html.matchAll(/href="([^"]+)"/gi)].map((m) => m[1]);
-      const dl = hrefs.filter((h) => /\.(zip|rar|7z|mp3)(\?|$)|download|tahmil|audio/i.test(h));
-      console.log(`[${u}] الطول ${html.length} — روابط مرشحة ${dl.length}`); dl.slice(0, 60).forEach((h) => console.log('   ', h));
-      if (!dl.length) console.log(html.replace(/\s+/g, ' ').slice(0, 1500));
-      const arts = html.split(/<article/i).slice(1);
-      for (const a of arts) {
-        const title = ((a.match(/<h\d[^>]*>([\s\S]*?)<\/h\d>/i) || [])[1] || '').replace(/<[^>]+>/g, '').trim();
-        for (const m of a.matchAll(/href="([^"]+\.(?:zip|rar|7z)[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)) found.push({ page: u, title, url: m[1], label: m[2].replace(/<[^>]+>/g, '').trim() });
-      }
-    } catch (e) { console.log('تعذّر:', u, e.message); }
+    const html = await get(u);
+    for (const m of html.matchAll(/https?:\/\/[^"'\s<>\\)]+?\.(?:zip|rar|7z)(?:\?[^"'\s<>\\]*)?/gi)) if (!seen.has(m[0])) { seen.add(m[0]); found.push({ page: u, title: around(html, m.index), url: m[0], label: '' }); }
+    for (const m of html.matchAll(/["'](\/(?:en\/)?(?:\?p=\d+|[a-z0-9-]*(?:quran|recit|huth|hudh|audio|sheikh)[a-z0-9-]*\/?))["']/gi)) posts.add(new URL(m[1], 'https://qurancomplex.gov.sa').href);
+  }
+  console.log('صفحات تفاصيل مرشحة:', [...posts].slice(0, 30).join(' | '));
+  for (const pu of [...posts].slice(0, 40)) {
+    const html = await get(pu);
+    for (const m of html.matchAll(/https?:\/\/[^"'\s<>\\)]+?\.(?:zip|rar|7z)(?:\?[^"'\s<>\\]*)?/gi)) if (!seen.has(m[0])) { seen.add(m[0]); found.push({ page: pu, title: around(html, m.index), url: m[0], label: '' }); }
   }
   return found;
 }
+function around(html, i) { return html.slice(Math.max(0, i - 400), i).replace(/<[^>]+>/g, ' ').replace(/[{}"\[\]\\]+/g, ' ').replace(/\s+/g, ' ').slice(-160); }
 async function main() {
   const mode = process.argv[2] || 'list';
   const all = await links();
   if (mode === 'list') { all.forEach((l) => console.log(`${l.title} | ${l.label} | ${l.url}`)); if (!all.length) console.log('لم يُعثر على روابط zip.'); return; }
   let url = process.argv[3]; let title = 'تلاوة مجمع الملك فهد';
   if (!url) {
-    const pick = all.find((l) => /huth|hudh|حذيف/i.test(l.title + l.url) && /آيات|ayat|aya/i.test(l.label + l.url)) || all.find((l) => /آيات|ayat/i.test(l.label));
+    all.forEach((l) => console.log('•', l.url, '⟵', l.title));
+    const pick = all.find((l) => /huth|hudh|حذيف/i.test(l.title + l.url) && /آيات|ayat|aya/i.test(l.title + l.url)) || all.find((l) => /آيات|ayat|aya/i.test(l.title + l.url)) || all.find((l) => /huth|hudh|حذيف/i.test(l.title + l.url));
     if (!pick) { all.forEach((l) => console.log(`${l.title} | ${l.label} | ${l.url}`)); throw new Error('لم أجد ملف «آيات» تلقائيًا. أعد التشغيل مع رابط من القائمة أعلاه.'); }
     url = pick.url; title = pick.title || title; console.log('الاختيار التلقائي:', title, pick.label, url);
   }
