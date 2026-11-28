@@ -64,4 +64,4 @@ jobs:
           cd ..
           git config user.name "konoz-bot"; git config user.email "konoz-bot@users.noreply.github.com"
           git add konoz konoz-src/src/audio konoz-src/tools/tts/voices.json 2>/dev/null || git add konoz konoz-src/src/audio
-          git diff --cached --quiet && echo "لا تغييرات" || (git commit -q -m "konoz: ${{ inputs.mode }} audio" && git push)
+          git diff --cached --quiet && echo "لا تغييرات" || (git commit -q -m "konoz: ${{ inputs.mode }} audio" \&\& for i in 1 2 3; do git pull --rebase -q \&\& git push \&\& break; sleep 5; done)

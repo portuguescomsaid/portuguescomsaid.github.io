@@ -13,10 +13,14 @@ async function links() {
     try {
       const html = await (await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 konoz-installer' } })).text();
       // نقسم الصفحة إلى مقالات حتى نعرف اسم القارئ لكل رابط
+      const hrefs = [...html.matchAll(/href="([^"]+)"/gi)].map((m) => m[1]);
+      const dl = hrefs.filter((h) => /\.(zip|rar|7z|mp3)(\?|$)|download|tahmil|audio/i.test(h));
+      console.log(`[${u}] الطول ${html.length} — روابط مرشحة ${dl.length}`); dl.slice(0, 60).forEach((h) => console.log('   ', h));
+      if (!dl.length) console.log(html.replace(/\s+/g, ' ').slice(0, 1500));
       const arts = html.split(/<article/i).slice(1);
       for (const a of arts) {
         const title = ((a.match(/<h\d[^>]*>([\s\S]*?)<\/h\d>/i) || [])[1] || '').replace(/<[^>]+>/g, '').trim();
-        for (const m of a.matchAll(/href="([^"]+\.zip[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)) found.push({ page: u, title, url: m[1], label: m[2].replace(/<[^>]+>/g, '').trim() });
+        for (const m of a.matchAll(/href="([^"]+\.(?:zip|rar|7z)[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)) found.push({ page: u, title, url: m[1], label: m[2].replace(/<[^>]+>/g, '').trim() });
       }
     } catch (e) { console.log('تعذّر:', u, e.message); }
   }
@@ -35,7 +39,7 @@ async function main() {
   const tmp = '/tmp/kfgqpc'; fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   console.log('تنزيل…', url);
   execSync(`curl -L --fail --retry 3 -A "Mozilla/5.0" -o ${tmp}/a.zip "${url}"`, { stdio: 'inherit' });
-  execSync(`cd ${tmp} && unzip -q -o a.zip -d x`, { stdio: 'inherit' });
+  execSync(`cd ${tmp} && (unzip -q -o a.zip -d x || 7z x -y -ox a.zip)`, { stdio: 'inherit' });
   const files = execSync(`find ${tmp}/x -type f -iname '*.mp3'`).toString().trim().split('\n').filter(Boolean);
   console.log('عدد ملفات mp3 في الأرشيف:', files.length, '| مثال:', files.slice(0, 3).map((f) => path.basename(f)).join(', '));
   const reciter = 'kfgqpc'; const dir = path.join(OUT, reciter); fs.mkdirSync(dir, { recursive: true });

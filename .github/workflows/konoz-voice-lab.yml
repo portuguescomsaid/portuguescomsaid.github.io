@@ -11,13 +11,25 @@ concurrency:
   group: konoz-content
   cancel-in-progress: false
 jobs:
-  sample:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    outputs:
+      engines: ${{ steps.p.outputs.engines }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          E=$(grep -oP '^engines:\s*\K.*' konoz-src/tools/tts/lab/trigger.txt || true)
+          [ -z "$E" ] && E="piper,silma,chatterbox"
+          echo "engines=$(echo "$E" | python3 -c 'import sys,json;print(json.dumps([x.strip() for x in sys.stdin.read().split(",") if x.strip()]))')" >> $GITHUB_OUTPUT
+  sample:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
-        engine: [piper, silma, chatterbox]
+        engine: ${{ fromJSON(needs.plan.outputs.engines) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +41,7 @@ jobs:
           pip install -q num2words
           case "${{ matrix.engine }}" in
             piper) pip install -q piper-tts ;;
-            silma) pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q silma-tts ;;
+            silma) pip install -q silma-tts && pip install -q --force-reinstall --no-deps torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && python -c 'import torch,torchvision,torchaudio;print(torch.__version__,torchvision.__version__)' ;;
             chatterbox) pip install -q chatterbox-tts ;;
           esac
       - name: توليد العينات
@@ -45,8 +57,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
       - uses: actions/download-artifact@v4
         with: { path: dl }
+      - name: تقييم دقة النطق آليًا (Whisper large-v3)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install -q faster-whisper num2words
+          mkdir -p evalroot && for d in dl/samples-*; do [ -d "$d" ] && cp -r "$d" evalroot/${d#dl/samples-}; done
+          python konoz-src/tools/tts/lab/eval.py evalroot
+          for d in evalroot/*; do rm -rf "dl/samples-$(basename $d)"; cp -r "$d" "dl/samples-$(basename $d)"; done
       - name: دمج ونشر
         run: |
           mkdir -p konoz-src/src/audio/samples
@@ -55,4 +77,4 @@ jobs:
           cd konoz-src && node tools/build.mjs && rm -rf ../konoz && cp -r dist ../konoz && cd ..
           git config user.name "konoz-bot"; git config user.email "konoz-bot@users.noreply.github.com"
           git add konoz konoz-src/src/audio/samples
-          git diff --cached --quiet && echo "لا تغييرات" || (git commit -q -m "konoz: voice lab samples" && git push)
+          git diff --cached --quiet && echo "لا تغييرات" || (git commit -q -m "konoz: voice lab samples" && for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done)
