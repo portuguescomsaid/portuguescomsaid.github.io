@@ -855,14 +855,15 @@
     }
     let SM = (K.voiceSamples || []).slice();
     if (prm.m && prm.m.voices && prm.m.voices.length) {
-      SM.splice(1, 0, { title: '🎙️ عينات حقيقية من Google Chirp 3 HD — اختر صوت الراوي وصوت سراج', note: 'كل صوت يقرأ النصوص الأربعة: سؤال بخياراته، وشرح، وقصة، وعبارة من سراج. أخبرني باسم الصوت الذي تريده للراوي، والذي تريده لسراج (يمكن أن يكونا الصوت نفسه).', files: true,
-        items: prm.m.voices.map((v) => ({ label: v.id + (/Aoede|Kore|Leda|Callirrhoe|Autonoe|Despina|Erinome|Gacrux|Laomedeia|Pulcherrima|Sulafat|Vindemiatrix|Zephyr|Achernar/.test(v.id) ? ' (صوت نسائي)' : ' (صوت رجالي)'), clips: v.clips.map((c, i) => ({ src: K.audio.base + c, title: (K.voiceScripts[i] || {}).label || '' })) })) });
+      const ok = prm.m.voices.filter((v) => v.clips && v.clips.length);
+      SM.splice(0, 0, { title: '🎙️ عينات حقيقية من نماذج مفتوحة المصدر (مجانية ومسموح بإعادة توزيعها)', note: 'اختر صوتًا للراوي وصوتًا لسراج، ثم أخبرني باسميهما. كل صوت يقرأ: سؤالًا بخياراته، ومعلومة علمية، ومعلومة دينية، وقصة، وعبارة لسراج، وأرقامًا وكلمات مشكّلة.', files: true,
+        items: ok.map((v) => ({ label: (v.title || v.id) + (v.license ? ' — ' + v.license : ''), desc: v.desc, clips: v.clips.map((c) => ({ src: K.audio.base + c.src, title: c.label || '' })) })) });
     }
     const vs = K.audio.voices();
     el.innerHTML = '<div class="pane">' + (P() ? backBtn() : '') + '<h2>🎧 عينات الأصوات العربية</h2>' +
       '<p class="small">استمع إلى النصوص الأربعة بكل صوت، ثم أخبرني باختيارك. <b>الصوت المختار سيُستخدم لتوليد كل ملفات الكلام مرة واحدة</b>، ثم يعمل دون إنترنت ولكل الأطفال دون تكلفة إضافية.</p>' +
       SM.map((g) => '<div class="card vs"><h3>' + h(g.title) + '</h3><p class="small muted">' + h(g.note) + '</p>' +
-        (g.files ? g.items.map((it) => '<details class="vs-row"><summary><b>🎧 ' + h(it.label) + '</b></summary>' + it.clips.map((c) => '<small>' + h(c.title) + '</small><audio controls preload="none" src="' + h(c.src) + '"></audio>').join('') + '</details>').join('') : '') +
+        (g.files ? g.items.map((it) => '<details class="vs-row"><summary><b>🎧 ' + h(it.label) + '</b>' + (it.desc ? '<br><small>' + h(it.desc) + '</small>' : '') + '</summary>' + it.clips.map((c) => '<small>' + h(c.title) + '</small><audio controls preload="none" src="' + h(c.src) + '"></audio>').join('') + '</details>').join('') : '') +
         (g.device ? '<div class="vs-device">' + (vs.length ? '<select class="input" id="dv">' + vs.map((v) => '<option value="' + h(v.name) + '">' + h(v.name) + ' — ' + h(v.lang) + '</option>').join('') + '</select>' : '<p class="warn small">لا يوجد صوت عربي مثبت على هذا الجهاز.</p>') +
           (K.voiceScripts || []).map((t, i) => '<button class="btn ghost wide" data-ds="' + i + '">▶️ ' + h(t.label) + '</button>').join('') + '</div>' : '') +
         (g.links ? '<ul class="small">' + g.links.map((l) => '<li><a href="' + h(l[1]) + '" target="_blank" rel="noopener">' + h(l[0]) + '</a></li>').join('') + '</ul>' : '') + '</div>').join('') +

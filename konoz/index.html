@@ -1563,19 +1563,34 @@ K.content.badges = [
 /* content/voices.js */
 /* نصوص عينات الأصوات ومصادر المقارنة. عند توليد عينات حقيقية: ضع الملفات في audio/samples/ وفعّل files مع clips. */
 K.voiceScripts = [
-  { label: '1) سؤال مع خياراته', text: 'كم عدد أركان الإسلام؟ الخيار الأول: ثلاثة أركان. الخيار الثاني: خمسة أركان. الخيار الثالث: سبعة أركان. الخيار الرابع: عشرة أركان.' },
-  { label: '2) شرح تعليمي', text: 'الشمسُ نجمٌ كبير، تعطينا الضوءَ والحرارة. ويدورُ حولها ثمانيةُ كواكب، أقربُها إليها عُطارِد، وأكبرُها المشتري. أمّا القمر، فلا يضيءُ بنفسه، بل يعكسُ ضوءَ الشمس. وارتفاعُ جبلِ إيفرست نحو 8849 مترًا!' },
-  { label: '3) قصة قصيرة', text: 'هطلَ مطرٌ غزيرٌ على الغابة، فانكسرَ الجسرُ الخشبيُّ الصغير. وقفت سلمى السلحفاةُ حزينة، فبيتُها على الضفّة الأخرى. فجاء السنجابُ سامي وقال: «أنا أجمعُ الأغصان!» وقال القندسُ قيس: «وأنا أربطُها جيدًا!» وعملوا جميعًا حتى المساء، فصار عندهم جسرٌ جديدٌ أقوى من القديم.' },
-  { label: '4) عبارة من سراج', text: 'مرحبًا يا بطل! هل أنت مستعدٌّ لمغامرةٍ جديدة؟ أحسنت! إجابةٌ رائعة، وأنا فخورٌ بك!', siraj: true }
+ {
+  "label": "سؤال مع خياراته",
+  "text": "كم عدد أركان الإسلام؟ الخيار الأول: ثلاثة أركان. الخيار الثاني: خمسة أركان. الخيار الثالث: سبعة أركان. الخيار الرابع: عشرة أركان."
+ },
+ {
+  "label": "معلومة علمية",
+  "text": "الشمسُ نجمٌ كبير، تعطينا الضوءَ والحرارة. ويدورُ حولها ثمانيةُ كواكب، أقربُها إليها عُطارِد، وأكبرُها المشتري. أمّا القمر، فلا يضيءُ بنفسه، بل يعكسُ ضوءَ الشمس."
+ },
+ {
+  "label": "معلومة دينية",
+  "text": "أركانُ الإسلامِ خمسة: الشهادتان، وإقامُ الصلاة، وإيتاءُ الزكاة، وصومُ رمضان، وحجُّ البيتِ لمن استطاع. قال النبيُّ صلى الله عليه وسلم: بُنِيَ الإسلامُ على خمس."
+ },
+ {
+  "label": "قصة قصيرة",
+  "text": "هطلَ مطرٌ غزيرٌ على الغابة، فانكسرَ الجسرُ الخشبيُّ الصغير. وقفت سلمى السلحفاةُ حزينة، فبيتُها على الضفّة الأخرى. فجاء السنجابُ سامي وقال: أنا أجمعُ الأغصان! وعملوا جميعًا حتى المساء، فصار عندهم جسرٌ جديدٌ أقوى من القديم."
+ },
+ {
+  "label": "عبارة من سراج",
+  "text": "مرحبًا يا بطل! هل أنت مستعدٌّ لمغامرةٍ جديدة؟ أحسنت! إجابةٌ رائعة، وأنا فخورٌ بك!",
+  "siraj": true
+ },
+ {
+  "label": "أرقام وكلمات مشكّلة",
+  "text": "في اليوم 24 ساعة، وفي الساعة 60 دقيقة، ومجموعُ ركعاتِ الفرائض 17 ركعة. وارتفاعُ جبلِ إيفرست نحو 8849 مترًا. اِقْرَأْ مَعِي: الْعِلْمُ نُورٌ، وَالصِّدْقُ كَنْزٌ."
+ }
 ];
 K.voiceSamples = [
-  { title: '📱 صوت جهازك الحالي (مجاني، يعمل دون إنترنت)', note: 'هذا ما يستخدمه التطبيق الآن. الجودة تختلف حسب الجهاز: Google على Android وماجد على iPhone هما الأفضل عادةً. اختر صوتًا ثم اضغط على أي نص.', device: true },
-  { title: '⭐ Google Cloud — أصوات Chirp 3 HD (توصيتي)', note: 'أفضل جودة عربية فصحى بين الخيارات المجانية فعليًا: 30 صوتًا عربيًا، والحصة المجانية تغطي كل محتوى التطبيق. للاستماع الآن: افتح صفحة الخدمة، الصق أحد النصوص في نافذة التجربة واختر العربية. جرّب: Aoede وKore وLeda (أصوات نسائية) وCharon وPuck (أصوات رجالية).',
-    links: [['صفحة Google Cloud Text-to-Speech (نافذة تجربة مجانية دون تسجيل)', 'https://cloud.google.com/text-to-speech'], ['قائمة الأصوات العربية ar-XA مع أمثلة', 'https://cloud.google.com/text-to-speech/docs/list-voices-and-types']] },
-  { title: 'Microsoft Azure — أصوات Neural العربية', note: 'جودة ممتازة ولهجات متعددة (السعودية، مصر، الأردن...). حقوق استخدام الملفات الناتجة تُمنح على الخطة المدفوعة. جرّب: ar-SA-ZariyahNeural (أنثى) وar-SA-HamedNeural (ذكر) وar-EG-SalmaNeural.',
-    links: [['معرض أصوات Azure (يتطلب تسجيل دخول مجاني)', 'https://speech.microsoft.com/portal/voicegallery']] },
-  { title: 'ElevenLabs', note: 'أصوات معبّرة جدًا، لكن الخطة المجانية لا تسمح بالاستخدام التجاري وتشترط ذكر الخدمة، وأقل خطة مدفوعة باشتراك شهري. لا أنصح بها لهذا المشروع.',
-    links: [['صفحة تجربة ElevenLabs', 'https://elevenlabs.io/text-to-speech']] }
+  { title: '📱 صوت جهازك الحالي (مجاني، يعمل دون إنترنت)', note: 'هذا ما يستخدمه التطبيق الآن. الجودة تختلف حسب الجهاز: Google على Android وماجد على iPhone هما الأفضل عادةً. اختر صوتًا ثم اضغط على أي نص.', device: true }
 ];
 
 /* js/audio.js */
@@ -3092,14 +3107,15 @@ K.voiceSamples = [
     }
     let SM = (K.voiceSamples || []).slice();
     if (prm.m && prm.m.voices && prm.m.voices.length) {
-      SM.splice(1, 0, { title: '🎙️ عينات حقيقية من Google Chirp 3 HD — اختر صوت الراوي وصوت سراج', note: 'كل صوت يقرأ النصوص الأربعة: سؤال بخياراته، وشرح، وقصة، وعبارة من سراج. أخبرني باسم الصوت الذي تريده للراوي، والذي تريده لسراج (يمكن أن يكونا الصوت نفسه).', files: true,
-        items: prm.m.voices.map((v) => ({ label: v.id + (/Aoede|Kore|Leda|Callirrhoe|Autonoe|Despina|Erinome|Gacrux|Laomedeia|Pulcherrima|Sulafat|Vindemiatrix|Zephyr|Achernar/.test(v.id) ? ' (صوت نسائي)' : ' (صوت رجالي)'), clips: v.clips.map((c, i) => ({ src: K.audio.base + c, title: (K.voiceScripts[i] || {}).label || '' })) })) });
+      const ok = prm.m.voices.filter((v) => v.clips && v.clips.length);
+      SM.splice(0, 0, { title: '🎙️ عينات حقيقية من نماذج مفتوحة المصدر (مجانية ومسموح بإعادة توزيعها)', note: 'اختر صوتًا للراوي وصوتًا لسراج، ثم أخبرني باسميهما. كل صوت يقرأ: سؤالًا بخياراته، ومعلومة علمية، ومعلومة دينية، وقصة، وعبارة لسراج، وأرقامًا وكلمات مشكّلة.', files: true,
+        items: ok.map((v) => ({ label: (v.title || v.id) + (v.license ? ' — ' + v.license : ''), desc: v.desc, clips: v.clips.map((c) => ({ src: K.audio.base + c.src, title: c.label || '' })) })) });
     }
     const vs = K.audio.voices();
     el.innerHTML = '<div class="pane">' + (P() ? backBtn() : '') + '<h2>🎧 عينات الأصوات العربية</h2>' +
       '<p class="small">استمع إلى النصوص الأربعة بكل صوت، ثم أخبرني باختيارك. <b>الصوت المختار سيُستخدم لتوليد كل ملفات الكلام مرة واحدة</b>، ثم يعمل دون إنترنت ولكل الأطفال دون تكلفة إضافية.</p>' +
       SM.map((g) => '<div class="card vs"><h3>' + h(g.title) + '</h3><p class="small muted">' + h(g.note) + '</p>' +
-        (g.files ? g.items.map((it) => '<details class="vs-row"><summary><b>🎧 ' + h(it.label) + '</b></summary>' + it.clips.map((c) => '<small>' + h(c.title) + '</small><audio controls preload="none" src="' + h(c.src) + '"></audio>').join('') + '</details>').join('') : '') +
+        (g.files ? g.items.map((it) => '<details class="vs-row"><summary><b>🎧 ' + h(it.label) + '</b>' + (it.desc ? '<br><small>' + h(it.desc) + '</small>' : '') + '</summary>' + it.clips.map((c) => '<small>' + h(c.title) + '</small><audio controls preload="none" src="' + h(c.src) + '"></audio>').join('') + '</details>').join('') : '') +
         (g.device ? '<div class="vs-device">' + (vs.length ? '<select class="input" id="dv">' + vs.map((v) => '<option value="' + h(v.name) + '">' + h(v.name) + ' — ' + h(v.lang) + '</option>').join('') + '</select>' : '<p class="warn small">لا يوجد صوت عربي مثبت على هذا الجهاز.</p>') +
           (K.voiceScripts || []).map((t, i) => '<button class="btn ghost wide" data-ds="' + i + '">▶️ ' + h(t.label) + '</button>').join('') + '</div>' : '') +
         (g.links ? '<ul class="small">' + g.links.map((l) => '<li><a href="' + h(l[1]) + '" target="_blank" rel="noopener">' + h(l[0]) + '</a></li>').join('') + '</ul>' : '') + '</div>').join('') +

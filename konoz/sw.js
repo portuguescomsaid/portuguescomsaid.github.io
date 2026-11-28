@@ -1,6 +1,6 @@
 /* عامل خدمة كنوز: الصفحة من الشبكة أولًا (لتصل التحديثات)، والصوت والأيقونات من الذاكرة أولًا (للعمل دون إنترنت).
    بيانات الأطفال لا تمر من هنا أبدًا؛ هي في localStorage وIndexedDB على الجهاز فقط. غيّر VERSION عند كل نشر. */
-const VERSION = 'konoz-v0.3.0';
+const VERSION = 'konoz-v0.3.1';
 const SFX = ['open','tap','select','correct','wrong','points','star','win','badge','chest','lesson','levelup','match','gamewin','daily','achieve'].map((n) => 'audio/sfx/' + n + '.mp3');
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'audio/narration/manifest.json', 'audio/quran/manifest.json'].concat(SFX);
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -21,6 +21,7 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(r, { ignoreSearch: true }).then((hit) => hit || new Response('{}', { headers: { 'Content-Type': 'application/json' } }))));
     return;
   }
+  if (/\/audio\/samples\//.test(u.pathname)) { e.respondWith(fetch(r).catch(() => caches.match(r))); return; } // العينات تتغير: من الشبكة أولًا
   // الملفات الصوتية (الراوي والتلاوة) في ذاكرة منفصلة لا تُمسح عند تحديث التطبيق
   const bucket = /\/audio\/(narration|quran|samples)\//.test(u.pathname) ? 'kaudio-v1' : VERSION;
   e.respondWith(caches.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => {

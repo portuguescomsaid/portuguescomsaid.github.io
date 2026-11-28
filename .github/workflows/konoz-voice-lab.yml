@@ -1,0 +1,58 @@
+# مختبر أصوات كنوز: يشغّل نماذج TTS مفتوحة المصدر مسموحة الترخيص على خوادم GitHub المجانية (CPU)
+# ويضيف العينات إلى صفحة الأصوات. لا مفاتيح ولا حسابات ولا تكلفة.
+name: konoz-voice-lab
+on:
+  workflow_dispatch:
+  push:
+    paths: ['konoz-src/tools/tts/lab/trigger.txt']
+permissions:
+  contents: write
+concurrency:
+  group: konoz-content
+  cancel-in-progress: false
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [piper, silma, chatterbox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: تثبيت ${{ matrix.engine }}
+        run: |
+          python -m pip install -q --upgrade pip
+          pip install -q num2words
+          case "${{ matrix.engine }}" in
+            piper) pip install -q piper-tts ;;
+            silma) pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q silma-tts ;;
+            chatterbox) pip install -q chatterbox-tts ;;
+          esac
+      - name: توليد العينات
+        run: python konoz-src/tools/tts/lab/run.py ${{ matrix.engine }} out/${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'samples-${{ matrix.engine }}', path: 'out/${{ matrix.engine }}', if-no-files-found: ignore }
+  publish:
+    needs: sample
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - name: دمج ونشر
+        run: |
+          mkdir -p konoz-src/src/audio/samples
+          for d in dl/samples-*; do [ -d "$d" ] && e=${d#dl/samples-} && rm -rf konoz-src/src/audio/samples/$e && cp -r "$d" konoz-src/src/audio/samples/$e; done
+          python3 konoz-src/tools/tts/lab/merge.py konoz-src/src/audio/samples
+          cd konoz-src && node tools/build.mjs && rm -rf ../konoz && cp -r dist ../konoz && cd ..
+          git config user.name "konoz-bot"; git config user.email "konoz-bot@users.noreply.github.com"
+          git add konoz konoz-src/src/audio/samples
+          git diff --cached --quiet && echo "لا تغييرات" || (git commit -q -m "konoz: voice lab samples" && git push)
