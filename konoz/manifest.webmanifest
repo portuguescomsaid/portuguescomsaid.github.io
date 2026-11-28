@@ -1,0 +1,18 @@
+{
+  "name": "كنوز — KONOZ",
+  "short_name": "كنوز",
+  "description": "تطبيق تعليمي مجاني للأطفال العرب: دين، ثقافة، علوم، ذكاء، أخلاق وقصص.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8ec",
+  "theme_color": "#ff9f1c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -4,6 +4,7 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+  if(u.pathname.startsWith('/konoz/'))return; // تطبيق كنوز له عامل خدمة خاص به
   if(u.hostname.endsWith('googleapis.com')&&!u.hostname.startsWith('fonts'))return;
   if(r.destination==='audio'||r.headers.has('range')||/streamelements|translate\.google|wikipedia|wikimedia|recaptcha|firebaseappcheck/.test(u.hostname))return; // firebase traffic: never cache
   const isPage=r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('index.html');
