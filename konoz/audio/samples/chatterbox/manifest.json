@@ -1,0 +1,59 @@
+{
+ "voices": [
+  {
+   "id": "chatterbox/default",
+   "engine": "chatterbox",
+   "title": "Chatterbox — الصوت الافتراضي",
+   "desc": "نموذج متعدد اللغات معبّر، صوت نسائي",
+   "license": "MIT (مع علامة مائية صوتية غير مسموعة)",
+   "seconds": 466,
+   "clips": [
+    {
+     "id": "q",
+     "label": "سؤال مع خياراته",
+     "src": "samples/chatterbox/default/q.mp3"
+    },
+    {
+     "id": "sci",
+     "label": "معلومة علمية",
+     "src": "samples/chatterbox/default/sci.mp3"
+    },
+    {
+     "id": "deen",
+     "label": "معلومة دينية",
+     "src": "samples/chatterbox/default/deen.mp3"
+    },
+    {
+     "id": "story",
+     "label": "قصة قصيرة",
+     "src": "samples/chatterbox/default/story.mp3"
+    },
+    {
+     "id": "siraj",
+     "label": "عبارة من سراج",
+     "src": "samples/chatterbox/default/siraj.mp3"
+    },
+    {
+     "id": "nums",
+     "label": "أرقام وكلمات مشكّلة",
+     "src": "samples/chatterbox/default/nums.mp3"
+    }
+   ]
+  },
+  {
+   "id": "chatterbox/lively",
+   "engine": "chatterbox",
+   "title": "Chatterbox — أسلوب حيوي (لسراج)",
+   "desc": "نفس الصوت بتعبير أكثر حماسًا",
+   "license": "MIT (مع علامة مائية صوتية غير مسموعة)",
+   "seconds": 43,
+   "clips": [
+    {
+     "id": "siraj",
+     "label": "عبارة من سراج",
+     "src": "samples/chatterbox/lively/siraj.mp3"
+    }
+   ]
+  }
+ ]
+}

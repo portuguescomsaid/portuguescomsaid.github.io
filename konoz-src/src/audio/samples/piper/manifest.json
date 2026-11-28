@@ -1,0 +1,59 @@
+{
+ "voices": [
+  {
+   "id": "piper/kareem",
+   "engine": "piper",
+   "title": "Piper — كريم",
+   "desc": "نموذج صغير وسريع جدًا، صوت رجالي أردني فصيح",
+   "license": "صوت MIT",
+   "seconds": 10,
+   "clips": [
+    {
+     "id": "q",
+     "label": "سؤال مع خياراته",
+     "src": "samples/piper/kareem/q.mp3"
+    },
+    {
+     "id": "sci",
+     "label": "معلومة علمية",
+     "src": "samples/piper/kareem/sci.mp3"
+    },
+    {
+     "id": "deen",
+     "label": "معلومة دينية",
+     "src": "samples/piper/kareem/deen.mp3"
+    },
+    {
+     "id": "story",
+     "label": "قصة قصيرة",
+     "src": "samples/piper/kareem/story.mp3"
+    },
+    {
+     "id": "siraj",
+     "label": "عبارة من سراج",
+     "src": "samples/piper/kareem/siraj.mp3"
+    },
+    {
+     "id": "nums",
+     "label": "أرقام وكلمات مشكّلة",
+     "src": "samples/piper/kareem/nums.mp3"
+    }
+   ]
+  },
+  {
+   "id": "piper/kareem-siraj",
+   "engine": "piper",
+   "title": "Piper — كريم بنبرة مرفوعة (لسراج)",
+   "desc": "نفس الصوت مع رفع النبرة",
+   "license": "صوت MIT",
+   "seconds": 1,
+   "clips": [
+    {
+     "id": "siraj",
+     "label": "عبارة من سراج",
+     "src": "samples/piper/kareem-siraj/siraj.mp3"
+    }
+   ]
+  }
+ ]
+}

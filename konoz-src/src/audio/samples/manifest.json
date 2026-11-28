@@ -1,0 +1,147 @@
+{
+ "voices": [
+  {
+   "id": "chatterbox/default",
+   "engine": "chatterbox",
+   "title": "Chatterbox — الصوت الافتراضي",
+   "desc": "نموذج متعدد اللغات معبّر، صوت نسائي",
+   "license": "MIT (مع علامة مائية صوتية غير مسموعة)",
+   "seconds": 466,
+   "clips": [
+    {
+     "id": "q",
+     "label": "سؤال مع خياراته",
+     "src": "samples/chatterbox/default/q.mp3"
+    },
+    {
+     "id": "sci",
+     "label": "معلومة علمية",
+     "src": "samples/chatterbox/default/sci.mp3"
+    },
+    {
+     "id": "deen",
+     "label": "معلومة دينية",
+     "src": "samples/chatterbox/default/deen.mp3"
+    },
+    {
+     "id": "story",
+     "label": "قصة قصيرة",
+     "src": "samples/chatterbox/default/story.mp3"
+    },
+    {
+     "id": "siraj",
+     "label": "عبارة من سراج",
+     "src": "samples/chatterbox/default/siraj.mp3"
+    },
+    {
+     "id": "nums",
+     "label": "أرقام وكلمات مشكّلة",
+     "src": "samples/chatterbox/default/nums.mp3"
+    }
+   ]
+  },
+  {
+   "id": "chatterbox/lively",
+   "engine": "chatterbox",
+   "title": "Chatterbox — أسلوب حيوي (لسراج)",
+   "desc": "نفس الصوت بتعبير أكثر حماسًا",
+   "license": "MIT (مع علامة مائية صوتية غير مسموعة)",
+   "seconds": 43,
+   "clips": [
+    {
+     "id": "siraj",
+     "label": "عبارة من سراج",
+     "src": "samples/chatterbox/lively/siraj.mp3"
+    }
+   ]
+  },
+  {
+   "id": "piper/kareem",
+   "engine": "piper",
+   "title": "Piper — كريم",
+   "desc": "نموذج صغير وسريع جدًا، صوت رجالي أردني فصيح",
+   "license": "صوت MIT",
+   "seconds": 10,
+   "clips": [
+    {
+     "id": "q",
+     "label": "سؤال مع خياراته",
+     "src": "samples/piper/kareem/q.mp3"
+    },
+    {
+     "id": "sci",
+     "label": "معلومة علمية",
+     "src": "samples/piper/kareem/sci.mp3"
+    },
+    {
+     "id": "deen",
+     "label": "معلومة دينية",
+     "src": "samples/piper/kareem/deen.mp3"
+    },
+    {
+     "id": "story",
+     "label": "قصة قصيرة",
+     "src": "samples/piper/kareem/story.mp3"
+    },
+    {
+     "id": "siraj",
+     "label": "عبارة من سراج",
+     "src": "samples/piper/kareem/siraj.mp3"
+    },
+    {
+     "id": "nums",
+     "label": "أرقام وكلمات مشكّلة",
+     "src": "samples/piper/kareem/nums.mp3"
+    }
+   ]
+  },
+  {
+   "id": "piper/kareem-siraj",
+   "engine": "piper",
+   "title": "Piper — كريم بنبرة مرفوعة (لسراج)",
+   "desc": "نفس الصوت مع رفع النبرة",
+   "license": "صوت MIT",
+   "seconds": 1,
+   "clips": [
+    {
+     "id": "siraj",
+     "label": "عبارة من سراج",
+     "src": "samples/piper/kareem-siraj/siraj.mp3"
+    }
+   ]
+  }
+ ],
+ "scripts": [
+  {
+   "id": "q",
+   "label": "سؤال مع خياراته",
+   "text": "كم عدد أركان الإسلام؟ الخيار الأول: ثلاثة أركان. الخيار الثاني: خمسة أركان. الخيار الثالث: سبعة أركان. الخيار الرابع: عشرة أركان."
+  },
+  {
+   "id": "sci",
+   "label": "معلومة علمية",
+   "text": "الشمسُ نجمٌ كبير، تعطينا الضوءَ والحرارة. ويدورُ حولها ثمانيةُ كواكب، أقربُها إليها عُطارِد، وأكبرُها المشتري. أمّا القمر، فلا يضيءُ بنفسه، بل يعكسُ ضوءَ الشمس."
+  },
+  {
+   "id": "deen",
+   "label": "معلومة دينية",
+   "text": "أركانُ الإسلامِ خمسة: الشهادتان، وإقامُ الصلاة، وإيتاءُ الزكاة، وصومُ رمضان، وحجُّ البيتِ لمن استطاع. قال النبيُّ صلى الله عليه وسلم: بُنِيَ الإسلامُ على خمس."
+  },
+  {
+   "id": "story",
+   "label": "قصة قصيرة",
+   "text": "هطلَ مطرٌ غزيرٌ على الغابة، فانكسرَ الجسرُ الخشبيُّ الصغير. وقفت سلمى السلحفاةُ حزينة، فبيتُها على الضفّة الأخرى. فجاء السنجابُ سامي وقال: أنا أجمعُ الأغصان! وعملوا جميعًا حتى المساء، فصار عندهم جسرٌ جديدٌ أقوى من القديم."
+  },
+  {
+   "id": "siraj",
+   "label": "عبارة من سراج",
+   "siraj": true,
+   "text": "مرحبًا يا بطل! هل أنت مستعدٌّ لمغامرةٍ جديدة؟ أحسنت! إجابةٌ رائعة، وأنا فخورٌ بك!"
+  },
+  {
+   "id": "nums",
+   "label": "أرقام وكلمات مشكّلة",
+   "text": "في اليوم 24 ساعة، وفي الساعة 60 دقيقة، ومجموعُ ركعاتِ الفرائض 17 ركعة. وارتفاعُ جبلِ إيفرست نحو 8849 مترًا. اِقْرَأْ مَعِي: الْعِلْمُ نُورٌ، وَالصِّدْقُ كَنْزٌ."
+  }
+ ]
+}
