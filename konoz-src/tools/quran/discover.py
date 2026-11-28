@@ -12,7 +12,14 @@ with sync_playwright() as p:
     def harvest(url):
         try: pg.goto(url, wait_until='networkidle', timeout=90000)
         except Exception as e: print('timeout', url, e)
-        pg.wait_for_timeout(2500)
+        pg.wait_for_timeout(4000)
+        try: pg.mouse.wheel(0, 4000); pg.wait_for_timeout(1500)
+        except Exception: pass
+        print('== PAGE', url, '| title:', pg.title(), '| anchors:', len(pg.query_selector_all('a')))
+        print('   TEXT:', pg.inner_text('body')[:900].replace('\n', ' / '))
+        for el in pg.query_selector_all('text=تحميل')[:8]:
+            try: print('   تحميل →', el.evaluate('(e) => e.closest("a,button,div").outerHTML.slice(0, 400)'))
+            except Exception as e: print('   err', e)
         for a in pg.query_selector_all('a[href]'):
             h = a.get_attribute('href') or ''; full = pg.evaluate('(h) => new URL(h, location.href).href', h)
             ctx = pg.evaluate('(el) => { let n = el; for (let i = 0; i < 6 && n.parentElement; i++) n = n.parentElement; return n.innerText.slice(0, 300); }', a)
@@ -21,6 +28,7 @@ with sync_playwright() as p:
     for u in PAGES: harvest(u)
     print('details:', details[:20])
     for d in details[:25]: harvest(d)
+    print('NETWORK:', '\n  '.join(sorted(set(x for x in net if '_next/static' not in x and not x.endswith(('.woff2', '.png', '.svg', '.jpg', '.webp', '.css'))))[:80]))
     for u in net:
         if FILE.search(u) and u not in seen: seen.add(u); out.append({'url': u, 'text': '(network)', 'context': '', 'page': ''})
     b.close()
