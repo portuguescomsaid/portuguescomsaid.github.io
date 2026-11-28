@@ -1,6 +1,8 @@
 # تنزيل تلاوات القرآن (آية بآية) من مجمع الملك فهد وإضافة آيات السور المطلوبة إلى كنوز تلقائيًا. يدوي فقط.
 name: konoz-quran
 on:
+  push:
+    paths: ['konoz-src/tools/quran/trigger.txt']
   workflow_dispatch:
     inputs:
       mode:
@@ -33,15 +35,17 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg unzip
-        if: ${{ inputs.mode == 'install' }}
+        if: ${{ inputs.mode != 'list' }}
+      - name: عرض التلاوات المتاحة
+        run: node tools/quran/install.mjs list || true
       - name: تشغيل
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'install' }}
           ZIP_URL: ${{ inputs.zip_url }}
           KONOZ_SURAHS: ${{ inputs.surahs }}
         run: node tools/quran/install.mjs "$MODE" "$ZIP_URL"
       - name: بناء التطبيق ونشره
-        if: ${{ inputs.mode == 'install' }}
+        if: ${{ inputs.mode != 'list' }}
         run: |
           node tools/build.mjs
           rm -rf ../konoz && cp -r dist ../konoz
