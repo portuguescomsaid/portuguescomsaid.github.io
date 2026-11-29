@@ -1787,6 +1787,7 @@ K.voiceSamples = [
     const fin = () => { if (finished) return; finished = true; clearTimeout(watchdog); if (!paused) done(); };
     const text = AU.clean(it.text);
     const rate = Math.max(0.5, Math.min(1.5, vol('rate', 0.9) || 0.9));
+    if (!/[\u0621-\u064A0-9]/.test(it.text || '')) { watchdog = setTimeout(fin, 150); return; } // نقاط أو رموز فقط: لا شيء يُقرأ
     const qr = AU.quranOf(it.text);
     if (qr) { // تلاوة بشرية فقط، أو صمت — لا صوت جهاز ولا صوت مولّد للقرآن
       const q = AU.quran, files = qr.ayat && q && q.files ? qr.ayat.map((k) => q.files[k]) : null;
