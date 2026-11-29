@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة إدارة كنوز</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+  :root{--bg:#fff8ec;--card:#fff;--ink:#2b2340;--mut:#8a8199;--acc:#f0a03c;--ok:#27ae60;--bad:#e74c3c}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05);position:sticky;top:0;z-index:5}
+  header h1{font-size:1.15rem;margin:0}main{max-width:1100px;margin:0 auto;padding:16px}
+  .btn{border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}.btn.ghost{background:#f1ecf7;color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border-radius:16px;padding:14px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.05)}.stat b{display:block;font-size:1.7rem}.stat small{color:var(--mut)}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1}.tabs .on{background:var(--ink);color:#fff}
+  .card{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 2px 0 rgba(0,0,0,.05);margin-bottom:10px}
+  input,textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid #eee4d6;border-radius:12px;background:#fff}
+  .kid{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center}.kid .av{font-size:2rem;text-align:center}
+  .muted{color:var(--mut);font-size:.85rem}.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px;margin-top:8px}
+  .bar{font-size:.78rem}.bar i{display:block;height:6px;border-radius:6px;background:#f1ecf7;overflow:hidden}.bar i span{display:block;height:100%;background:var(--acc)}
+  .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.75rem;background:#f1ecf7;margin-inline-start:4px}.tag.new{background:var(--bad);color:#fff}
+  .thread{display:flex;flex-direction:column;gap:8px;margin:10px 0}.msg{border-radius:14px;padding:8px 12px;max-width:85%}.msg.u{background:#fff7e6;align-self:flex-start}.msg.a{background:#e9f7ef;align-self:flex-end}
+  .msg p{margin:3px 0;white-space:pre-wrap}.center{text-align:center}.err{color:var(--bad)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><h1>🛡️ لوحة إدارة كنوز</h1><div id="who" class="row"></div></header>
+<main id="app"><p class="center muted">جارٍ التحميل…</p></main>
+<script>
+/* لوحة إدارة كنوز: تقرأ ملخّصات تقدّم العائلات ورسائلها من Firestore.
+   لا توجد هنا أي كلمة سر أو مفتاح سري: الصلاحية تُمنح فقط لإيميل الإدارة في قواعد Firestore. */
+const CFG = { apiKey: 'AIzaSyAo5gQN66Dzo-OmPtafmYX_dWxhYVAdHK4', authDomain: 'portugues-com-said.firebaseapp.com', projectId: 'portugues-com-said', storageBucket: 'portugues-com-said.firebasestorage.app', messagingSenderId: '1010796813043', appId: '1:1010796813043:web:e3517943625980eb4a7586' };
+firebase.initializeApp(CFG); const auth = firebase.auth(), db = firebase.firestore();
+const $ = (s) => document.querySelector(s), app = $('#app');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const ts = (v) => v && v.toMillis ? v.toMillis() : (typeof v === 'number' ? v : 0);
+const ago = (ms) => { if (!ms) return '—'; const d = Math.floor((Date.now() - ms) / 86400000); return d <= 0 ? 'اليوم' : d === 1 ? 'أمس' : 'قبل ' + d + ' يوم'; };
+const fmt = (ms) => { try { return new Date(ms).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+const SEC = { deen: 'ديني الجميل', thaqafa: 'ثقافتي العامة', alam: 'حول العالم', ulum: 'العلوم والطبيعة', thaka: 'الذكاء والتفكير', akhlaq: 'مهارات الحياة والأخلاق', qasas: 'عالم القصص' };
+let FAMS = [], INBOX = [], tab = 'kids', q = '', openId = null, unsubs = [];
+
+function login() {
+  $('#who').innerHTML = '';
+  app.innerHTML = '<div class="card center" style="max-width:420px;margin:40px auto"><p style="font-size:2.4rem;margin:0">🔐</p><h2>دخول الإدارة</h2><p class="muted">الدخول بإيميل الإدارة فقط.</p><button class="btn" id="g">الدخول بحساب Google</button><p class="err" id="e"></p></div>';
+  $('#g').onclick = async () => { const pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters({ prompt: 'select_account' });
+    try { await auth.signInWithPopup(pr); } catch (e) { if (/popup|operation-not-supported/.test(e.code || '')) return auth.signInWithRedirect(pr); $('#e').textContent = e.message; } };
+}
+function denied(u) {
+  app.innerHTML = '<div class="card center" style="max-width:460px;margin:40px auto"><h2>⛔ غير مصرّح</h2><p>الحساب <b>' + esc(u.email || 'مجهول') + '</b> ليس حساب الإدارة.</p><p class="muted">يُمنح الدخول لإيميل الإدارة المكتوب في قواعد Firestore فقط.</p><button class="btn ghost" id="o">تسجيل الخروج</button></div>';
+  $('#o').onclick = () => auth.signOut();
+}
+auth.onAuthStateChanged((u) => {
+  unsubs.forEach((f) => f()); unsubs = [];
+  if (!u || u.isAnonymous) return login();
+  $('#who').innerHTML = '<span class="muted">' + esc(u.email) + '</span> <button class="btn ghost" id="out">خروج</button>'; $('#out').onclick = () => auth.signOut();
+  app.innerHTML = '<p class="center muted">جارٍ تحميل البيانات…</p>';
+  unsubs.push(db.collection('konoz_families').onSnapshot((s) => { FAMS = s.docs.map((d) => Object.assign({ id: d.id }, d.data())); render(); }, (e) => e.code === 'permission-denied' ? denied(u) : (app.innerHTML = '<p class="err">' + esc(e.message) + '</p>')));
+  unsubs.push(db.collection('konoz_inbox').onSnapshot((s) => { INBOX = s.docs.map((d) => Object.assign({ id: d.id }, d.data())); render(); }, () => {}));
+});
+
+function render() {
+  if (!auth.currentUser) return;
+  const kids = []; FAMS.forEach((f) => (f.children || []).forEach((c) => kids.push(Object.assign({ fam: f }, c))));
+  const today = new Date(); const dk = (n) => { const d = new Date(today - n * 86400000); return d.toISOString().slice(0, 10); };
+  const active7 = kids.filter((k) => k.lastDay && k.lastDay >= dk(7)).length;
+  const unread = INBOX.filter((t) => { const it = t.items || []; return it.length && it[it.length - 1].from === 'u'; }).length;
+  let html = '<div class="stats">' +
+    '<div class="stat"><b>' + FAMS.length + '</b><small>عائلة / جهاز</small></div>' +
+    '<div class="stat"><b>' + kids.length + '</b><small>طفل</small></div>' +
+    '<div class="stat"><b>' + active7 + '</b><small>نشط آخر 7 أيام</small></div>' +
+    '<div class="stat"><b>' + FAMS.filter((f) => f.provider && f.provider !== 'guest').length + '</b><small>حساب مرتبط</small></div>' +
+    '<div class="stat"><b>' + unread + '</b><small>رسائل تنتظر الرد</small></div></div>' +
+    '<div class="tabs"><button class="btn ghost ' + (tab === 'kids' ? 'on' : '') + '" data-t="kids">👧 الأطفال</button><button class="btn ghost ' + (tab === 'msgs' ? 'on' : '') + '" data-t="msgs">✉️ الرسائل' + (unread ? ' <span class="tag new">' + unread + '</span>' : '') + '</button></div>';
+  if (tab === 'kids') {
+    const list = kids.filter((k) => !q || (k.name || '').includes(q)).sort((a, b) => (b.lastDay || '').localeCompare(a.lastDay || '') || (b.xp - a.xp));
+    html += '<input id="q" placeholder="🔎 ابحث باسم الطفل" value="' + esc(q) + '" style="margin-bottom:10px">' + (list.length ? list.map((k) =>
+      '<div class="card"><div class="kid"><div class="av">' + esc(k.avatar || '🙂') + '</div><div><b>' + esc(k.name) + '</b> <span class="muted">' + esc(k.age) + ' سنوات · ' + esc(k.level) + '</span>' +
+      (k.fam.provider && k.fam.provider !== 'guest' ? '<span class="tag">🔗 ' + esc(k.fam.email || 'حساب') + '</span>' : '<span class="tag">بدون حساب</span>') +
+      '<div class="muted">⭐ ' + (k.xp || 0) + ' · 📘 ' + (k.lessons || 0) + ' درس · 🏅 ' + (k.badges || 0) + ' · ⏱️ ' + (k.minutes || 0) + ' د · آخر نشاط: ' + esc(k.lastDay || '—') + (k.placed ? '' : ' · لم يُكمل اختبار المستوى') + '</div></div>' +
+      '<div class="muted">' + ago(ts(k.fam.updatedAt)) + '</div></div><div class="bars">' +
+      Object.keys(k.sections || {}).map((s) => '<div class="bar">' + esc(SEC[s] || s) + ' ' + k.sections[s] + '%<i><span style="width:' + k.sections[s] + '%"></span></i></div>').join('') + '</div></div>').join('')
+      : '<p class="center muted">لا يوجد أطفال بعد. يظهر كل طفل هنا بعد أول فتح للتطبيق متصلًا بالإنترنت.</p>');
+  } else {
+    const th = INBOX.slice().sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0));
+    html += th.length ? th.map((t) => { const it = t.items || [], last = it[it.length - 1] || {}, wait = last.from === 'u';
+      return '<div class="card"><div class="row" style="justify-content:space-between;cursor:pointer" data-o="' + esc(t.id) + '"><div><b>' + esc(t.names || 'عائلة') + '</b> ' + (wait ? '<span class="tag new">ينتظر الرد</span>' : '<span class="tag">تم الرد</span>') +
+        '<div class="muted">' + esc((last.t || '').slice(0, 90)) + '</div></div><span class="muted">' + fmt(t.lastAt) + '</span></div>' +
+        (openId === t.id ? '<div class="thread">' + it.map((m) => '<div class="msg ' + (m.from === 'a' ? 'a' : 'u') + '"><b>' + (m.from === 'a' ? '🛡️ الإدارة' : '👨‍👩‍👧 العائلة') + '</b><p>' + esc(m.t) + '</p><span class="muted">' + fmt(m.at) + '</span></div>').join('') +
+          '</div><textarea id="r" rows="3" maxlength="1000" placeholder="اكتب الرد…"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="send">📨 إرسال الرد</button></div>' : '') + '</div>'; }).join('')
+      : '<p class="center muted">لا توجد رسائل بعد.</p>';
+  }
+  const keep = document.activeElement && document.activeElement.id === 'r' ? $('#r').value : null;
+  app.innerHTML = html;
+  if (keep !== null && $('#r')) { $('#r').value = keep; $('#r').focus(); }
+  document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { tab = b.dataset.t; render(); });
+  document.querySelectorAll('[data-o]').forEach((b) => b.onclick = () => { openId = openId === b.dataset.o ? null : b.dataset.o; render(); });
+  const qi = $('#q'); if (qi) qi.oninput = () => { q = qi.value.trim(); const pos = qi.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+  const sb = $('#send'); if (sb) sb.onclick = async () => {
+    const text = $('#r').value.trim(); if (!text) return; sb.disabled = true;
+    const ref = db.collection('konoz_inbox').doc(openId);
+    try { await db.runTransaction(async (tx) => { const d = await tx.get(ref); const items = (d.data().items || []); items.push({ from: 'a', t: text.slice(0, 1000), at: Date.now() }); tx.update(ref, { items: items.slice(-100), open: false, lastAt: Date.now() }); }); }
+    catch (e) { alert('تعذّر الإرسال: ' + e.message); sb.disabled = false; }
+  };
+}
+</script>
+</body>
+</html>

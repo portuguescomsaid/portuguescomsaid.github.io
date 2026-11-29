@@ -276,3 +276,11 @@ textarea.code { min-height: 160px; font-size: .75rem; direction: ltr; text-align
 .quran-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 .kn-chips { display: flex; gap: 4px; } .kn-chips .k { font-style: normal; font-size: .8rem; padding: 2px 8px; flex-direction: row; gap: 3px; direction: ltr; }
 .pack { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--bg2); }
+/* رسائل الإدارة */
+.thread{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.msg{background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 2px 0 rgba(0,0,0,.06);max-width:88%}
+.msg.me{align-self:flex-start;background:#fff7e6}
+.msg.adm{align-self:flex-end;background:#e9f7ef}
+.msg p{margin:4px 0;white-space:pre-wrap}
+.msg small{color:#999;font-size:.75em}
+.pill{background:#e74c3c;color:#fff;border-radius:999px;padding:1px 8px;font-size:.8em;margin-inline-start:6px}

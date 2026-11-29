@@ -292,6 +292,14 @@ textarea.code { min-height: 160px; font-size: .75rem; direction: ltr; text-align
 .quran-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 .kn-chips { display: flex; gap: 4px; } .kn-chips .k { font-style: normal; font-size: .8rem; padding: 2px 8px; flex-direction: row; gap: 3px; direction: ltr; }
 .pack { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--bg2); }
+/* رسائل الإدارة */
+.thread{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.msg{background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 2px 0 rgba(0,0,0,.06);max-width:88%}
+.msg.me{align-self:flex-start;background:#fff7e6}
+.msg.adm{align-self:flex-end;background:#e9f7ef}
+.msg p{margin:4px 0;white-space:pre-wrap}
+.msg small{color:#999;font-size:.75em}
+.pill{background:#e74c3c;color:#fff;border-radius:999px;padding:1px 8px;font-size:.8em;margin-inline-start:6px}
 
 </style>
 </head>
@@ -305,7 +313,7 @@ textarea.code { min-height: 160px; font-size: .75rem; direction: ltr; text-align
   const K = (root.K = root.K || {});
   const DAY = 86400000;
 
-  K.VERSION = '0.4.0';
+  K.VERSION = '0.5.0';
   K.config = {
     // قيم النقاط — مركزية وقابلة للتعديل
     points: {
@@ -2342,6 +2350,7 @@ K.voiceSamples = [
   }
   A.helpers = (p) => ({
     sectionDone: (s) => lessonsOf(s).every((l) => done(p, l.id)),
+    secProgress: (s) => secProgress(p, s),
     mastered: Object.keys(p.items).filter((id) => K.srs.status(p, id, now()) === 'mastered').length
   });
   function checkBadges(p) {
@@ -3089,13 +3098,14 @@ K.voiceSamples = [
       tg2('motion', '✨ الحركات والاحتفالات') +
       '<div class="card">' + tg('timer', '⏱️ المؤقت في المسابقات', 'متوقف افتراضيًا، ولا يعمل أثناء قراءة السؤال') + '</div>' +
       '<h3 class="h">📦 العمل دون إنترنت</h3><div class="card small" id="packs">' + packsHTML() + '</div>' +
+      cloudHTML() +
       '<h3 class="h">💾 النسخ الاحتياطي</h3><div class="card"><p class="small">احفظ تقدّم <b>جميع الأطفال</b> في ملف، واستعده على هذا الجهاز أو جهاز آخر. ' + (last ? 'آخر نسخة: ' + K.dayKey(last) : '<b>لم تُحفظ أي نسخة بعد.</b>') + '</p>' +
       '<button class="btn primary wide" id="ex">⬇️ حفظ / مشاركة نسخة احتياطية</button><button class="btn ghost wide" id="cp">📋 نسخ رمز النسخة الاحتياطية</button>' +
       '<label class="btn ghost wide file">⬆️ استعادة من ملف<input type="file" accept="application/json,.json,text/plain" id="im" hidden></label><button class="btn ghost wide" id="ps">📥 استعادة من رمز منسوخ</button>' +
       '<p class="muted tiny">💡 على iPhone احفظ الملف في «الملفات» أو أرسله لنفسك. البيانات محفوظة أيضًا تلقائيًا في نسختين داخل المتصفح.</p></div>' +
       '<h3 class="h">👤 الملف الشخصي</h3><div class="card"><button class="btn ghost wide" id="ren">✏️ تعديل الاسم أو العمر</button><button class="btn ghost wide" id="rediag">🧭 إعادة اختبار تحديد المستوى</button><button class="btn danger wide" id="del">🗑️ حذف ملف ' + h(p.name) + ' وكل بياناته</button></div>' +
-      '<h3 class="h">🔒 الخصوصية</h3><div class="card small"><p>كنوز لا يجمع بيانات شخصية، ولا يحتوي على إعلانات أو تتبع أو مشتريات أو محادثات. الأسماء والتقدم محفوظة على هذا الجهاز فقط، ولا تُرسل إلى أي خادم أو خدمة صوت.</p><p>🎙️ أصوات الراوي وسِراج مولَّدة بالذكاء الاصطناعي بنماذج مفتوحة المصدر مرخّصة للاستخدام المجاني، وليست أصوات أشخاص حقيقيين. تلاوة القرآن الكريم وحدها تسجيلات بشرية لقرّاء معتمدين، ولا تُولَّد آليًا أبدًا.</p><p class="muted">الإصدار ' + K.VERSION + ' — نسخة تجريبية عائلية. المحتوى الديني بانتظار مراجعة مختص قبل أي نشر عام.</p></div></div>';
-    wirePacks(el);
+      '<h3 class="h">🔒 الخصوصية</h3><div class="card small"><p>كنوز بلا إعلانات ولا تتبع ولا مشتريات. التقدّم الكامل محفوظ على هذا الجهاز. عند الاتصال بالإنترنت يُرسل ملخّص فقط لإدارة كنوز (الاسم الأول، العمر، النقاط ونسب التقدّم وآخر نشاط) لمتابعة التطبيق وتحسينه؛ لا صور ولا مواقع ولا أرقام هواتف، ولا يُشارك مع أي جهة. يمكن إيقاف ذلك من «مشاركة التقدّم» أعلاه.</p><p>🎙️ أصوات الراوي وسِراج مولَّدة بالذكاء الاصطناعي بنماذج مفتوحة المصدر مرخّصة للاستخدام المجاني، وليست أصوات أشخاص حقيقيين. تلاوة القرآن الكريم وحدها تسجيلات بشرية لقرّاء معتمدين، ولا تُولَّد آليًا أبدًا.</p><p class="muted">الإصدار ' + K.VERSION + ' — نسخة تجريبية عائلية. المحتوى الديني بانتظار مراجعة مختص قبل أي نشر عام.</p></div></div>';
+    wirePacks(el); wireCloud(el);
     function tg2(k, l) { return '<div class="card">' + tg(k, l) + '</div>'; }
     $$('[data-k]', el).forEach((i) => i.onchange = () => { s[i.dataset.k] = i.checked; save(); if (!i.checked && (i.dataset.k === 'tts')) K.audio.stop(); if (i.dataset.k === 'motion') A.go('settings', {}, true); });
     $$('[data-r]', el).forEach((i) => i.onchange = () => { s[i.dataset.r] = +i.value; save(); if (i.dataset.r === 'sfxVol') U.sfx('correct'); if (i.dataset.r !== 'sfxVol') K.audio.say('هذه هي السرعة ومستوى الصوت الجديد.', { force: true }); });
@@ -3165,6 +3175,46 @@ K.voiceSamples = [
     const d = $('#dfb', el); if (d) d.onchange = () => { A.settings().deviceFallback = !d.checked; save(); };
   }
 
+  /* ===== الحساب والرسائل مع الإدارة (ركن الوالدين) ===== */
+  function cloudHTML() {
+    const cl = K.cloud || {}, u = cl.user, off = store.state.meta.cloudOff;
+    const st = off ? '⏸️ مشاركة التقدّم متوقفة' : !u ? (navigator.onLine ? '⏳ جارٍ الاتصال…' : '📴 غير متصل بالإنترنت — يعمل التطبيق عاديًا') : u.isAnonymous ? '👤 بدون حساب (التقدّم محفوظ على هذا الجهاز)' : '✅ مرتبط بالحساب: ' + h(u.email || '');
+    return '<h3 class="h">☁️ الحساب والرسائل</h3><div class="card" id="cloud"><p class="small">' + st + '</p>' +
+      (u && !off ? '<button class="btn primary wide" ' + goAttr('messages') + '>✉️ راسل إدارة كنوز' + (cl.unread ? ' <b class="pill">' + cl.unread + ' رد جديد</b>' : '') + '</button>' : '') +
+      (u && u.isAnonymous && !off ? '<p class="muted tiny">💡 اختياري: اربط حسابًا ليُحفظ تقدّم الأطفال على الإنترنت وتستعيده على أي هاتف.</p><button class="btn ghost wide" id="lg">🔗 ربط بحساب Google</button><button class="btn ghost wide" id="le">📧 ربط بالإيميل</button><button class="btn ghost wide" id="li">🔑 لدي حساب — تسجيل الدخول</button>' : '') +
+      (u && !u.isAnonymous ? '<button class="btn ghost wide" id="lo">↩️ تسجيل الخروج من الحساب (يبقى التقدّم على الجهاز)</button>' : '') +
+      '<label class="toggle"><span><b>📤 مشاركة التقدّم مع إدارة كنوز</b><small>ملخّص فقط: الاسم الأول والعمر والنقاط ونسب التقدّم</small></span><input type="checkbox" id="cs"' + (off ? '' : ' checked') + '><i></i></label></div>';
+  }
+  function afterLogin(r) {
+    if (r && r.existing) U.parentGate('وجدنا تقدّمًا محفوظًا في هذا الحساب. هل تريد استعادته؟ سيستبدل ما على هذا الجهاز.', () => { try { const n = store.importData(r.existing); U.toast('تمت استعادة ' + n + ' ملف ✅'); A.home('who'); } catch (e) { U.toast('تعذّرت الاستعادة'); } });
+    else U.toast('تم ربط الحساب ✅');
+    A.go('settings', { parent: true }, true);
+  }
+  function wireCloud(el) {
+    const cl = K.cloud; const b = (id) => $('#' + id, el);
+    if (b('cs')) b('cs').onchange = (e) => { store.state.meta.cloudOff = !e.target.checked; save(); if (e.target.checked && cl) { cl.start(store); cl.push(true); } U.toast(e.target.checked ? 'تم تفعيل المشاركة' : 'تم إيقاف المشاركة'); A.go('settings', { parent: true }, true); };
+    if (b('lg')) b('lg').onclick = () => cl.linkGoogle().then(afterLogin).catch((e) => U.toast(cl.errText(e)));
+    const emailForm = (existing) => U.modal('<h3>' + (existing ? '🔑 تسجيل الدخول' : '📧 ربط بالإيميل') + '</h3><input class="input" id="em" type="email" placeholder="الإيميل" autocomplete="email"><input class="input" id="pw" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="' + (existing ? 'current-password' : 'new-password') + '"><p class="muted tiny" id="er"></p><div class="row"><button class="btn primary" id="ok">' + (existing ? 'دخول' : 'ربط') + '</button></div>', (m, close) => {
+      $('#ok', m).onclick = () => { const em = $('#em', m).value.trim(), pw = $('#pw', m).value; $('#er', m).textContent = 'لحظة…';
+        cl.linkEmail(em, pw, existing).then((r) => { close(); afterLogin(r); }).catch((e) => { $('#er', m).textContent = cl.errText(e); }); };
+    });
+    if (b('le')) b('le').onclick = () => emailForm(false);
+    if (b('li')) b('li').onclick = () => emailForm(true);
+    if (b('lo')) b('lo').onclick = () => U.parentGate('تسجيل الخروج من الحساب؟ يبقى التقدّم على هذا الجهاز.', () => cl.signOut().then(() => { U.toast('تم تسجيل الخروج'); A.go('settings', { parent: true }, true); }));
+  }
+  S.messages = function (el) {
+    const cl = K.cloud; if (!cl || !cl.user) { el.innerHTML = '<div class="pane">' + backBtn() + '<p>📴 الرسائل تحتاج اتصالًا بالإنترنت.</p></div>'; wire(el); return; }
+    const items = (cl.inbox && cl.inbox.items) || [];
+    const fmt = (t) => { try { return new Date(t).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+    el.innerHTML = '<div class="pane">' + backBtn() + '<h2>✉️ رسائل إدارة كنوز</h2><p class="muted small">اكتب اقتراحًا أو ملاحظة أو مشكلة، وسيصلك الرد هنا.</p><div class="thread">' +
+      (items.length ? items.map((m) => '<div class="msg ' + (m.from === 'a' ? 'adm' : 'me') + '"><b>' + (m.from === 'a' ? '🛡️ الإدارة' : '👨‍👩‍👧 أنتم') + '</b><p>' + h(m.t) + '</p><small>' + fmt(m.at) + '</small></div>').join('') : '<p class="muted center">لا توجد رسائل بعد.</p>') +
+      '</div><textarea class="input" id="mt" maxlength="1000" placeholder="اكتب رسالتك هنا…"></textarea><button class="btn primary wide" id="ms">📨 إرسال</button></div>';
+    cl.markSeen();
+    $('#ms', el).onclick = () => { const t = $('#mt', el).value; if (!t.trim()) return; $('#ms', el).disabled = true;
+      cl.send(t).then(() => { U.toast('تم الإرسال ✅'); setTimeout(() => A.go('messages', {}, true), 600); }).catch(() => { $('#ms', el).disabled = false; U.toast('تعذّر الإرسال، تحقق من الإنترنت'); }); };
+    wire(el);
+  };
+
   /* ===== عينات الأصوات: لاختيار الصوت قبل توليد الملفات (تعمل حتى بلا ملف طفل) ===== */
   S.voices = function (el, prm) {
     if (!prm.loaded) { // عينات Google الحقيقية (إن وُلّدت) تُحمَّل أولًا
@@ -3210,12 +3260,129 @@ K.voiceSamples = [
     if (!store.list().length && typeof indexedDB !== 'undefined') {
       IDB.get().then((json) => { try { if (json && store.replaceState(JSON.parse(json))) U.toast('تمت استعادة التقدم المحفوظ ✅'); } catch (e) {} boot(); });
     } else boot();
+    if (K.cloud) {
+      let lastUnread = 0;
+      K.cloud.on((cl) => {
+        if (cl.unread > lastUnread) U.toast('✉️ وصلك رد من إدارة كنوز — تجده في الإعدادات ← ركن الوالدين');
+        lastUnread = cl.unread;
+        if (cur && cur.name === 'messages') A.go('messages', {}, true);
+        else if (cur && cur.name === 'settings' && cur.params && cur.params.parent) { const c = $('#cloud'); if (c && !c.contains(document.activeElement)) A.go('settings', { parent: true }, true); }
+      });
+      K.cloud.start(store);
+    }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').catch(() => { /* قد لا يُسمح في بعض الاستضافات */ });
     }
   };
   A._S = S;
+})();
+
+/* js/cloud.js */
+/* ===== كنوز — المزامنة مع لوحة الإدارة والرسائل (اختيارية وتعمل في الخلفية) =====
+   - بلا حساب: دخول مجهول تلقائي (Firebase Anonymous)؛ التقدّم يبقى على الجهاز ويُرسل ملخّصه للوحة.
+   - خيار إضافي في ركن الوالدين: ربط الحساب بـ Google أو بالإيميل لحفظ التقدّم واستعادته على أي جهاز.
+   - يُرسل فقط: الاسم الأول، العمر، الشخصية، النقاط ونسب التقدّم وآخر نشاط. لا صور ولا مواقع ولا أرقام.
+   - لا يعمل إلا عند الاتصال بالإنترنت؛ التطبيق كله يعمل بدونه كما هو.
+   - مفتاح Firebase العام ليس سرًا؛ الحماية في قواعد Firestore (firestore.rules). */
+(function () {
+  'use strict';
+  const K = window.K, CL = (K.cloud = { ready: false, user: null, inbox: null, unread: 0 });
+  const CFG = { apiKey: 'AIzaSyAo5gQN66Dzo-OmPtafmYX_dWxhYVAdHK4', authDomain: 'portugues-com-said.firebaseapp.com', projectId: 'portugues-com-said', storageBucket: 'portugues-com-said.firebasestorage.app', messagingSenderId: '1010796813043', appId: '1:1010796813043:web:e3517943625980eb4a7586' };
+  const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const FAM = 'konoz_families', INBOX = 'konoz_inbox', BACKUP = 'konoz_backups';
+  let auth = null, db = null, store = null, pushT = null, listeners = [];
+  const load = (f) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = SDK + f; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const emit = () => listeners.forEach((fn) => { try { fn(CL); } catch (e) {} });
+  CL.on = (fn) => listeners.push(fn);
+  CL.enabled = () => !(store && store.state.meta.cloudOff);
+
+  function summary() {
+    const st = store.state, H = K.app.helpers;
+    return st.order.map((id) => st.profiles[id]).filter(Boolean).map((p) => {
+      const days = Object.keys(p.log || {}).sort();
+      const sec = {}; (K.content.sections || []).forEach((s) => { try { sec[s.id] = H(p).secProgress(s.id); } catch (e) {} });
+      return { id: p.id, name: String(p.name || '').slice(0, 20), age: p.age, avatar: p.avatar, xp: p.xp || 0, coins: p.coins || 0,
+        level: (K.levelInfo(p.xp || 0) || {}).title || '', lessons: Object.keys(p.lessons || {}).length, badges: Object.keys(p.badges || {}).length,
+        minutes: Math.round((p.timeSec || 0) / 60), lastDay: days[days.length - 1] || '', placed: !!p.diagDone, sections: sec };
+    });
+  }
+  CL.push = function (now) {
+    clearTimeout(pushT);
+    const go = () => {
+      if (!CL.user || !db || !CL.enabled()) return;
+      const u = CL.user, kids = summary(); if (!kids.length) return;
+      db.collection(FAM).doc(u.uid).set({ children: kids, kids: kids.length, provider: u.isAnonymous ? 'guest' : ((u.providerData[0] || {}).providerId || 'account'),
+        email: u.email || '', app: K.VERSION, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
+      if (!u.isAnonymous) db.collection(BACKUP).doc(u.uid).set({ data: store.exportData(), at: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => {});
+    };
+    if (now) go(); else pushT = setTimeout(go, 8000);
+  };
+
+  /* ---------- الرسائل: مستند واحد لكل عائلة، فيه سلسلة الرسائل والردود ---------- */
+  function watchInbox() {
+    db.collection(INBOX).doc(CL.user.uid).onSnapshot((d) => {
+      CL.inbox = d.exists ? d.data() : { items: [] };
+      CL.unread = (CL.inbox.items || []).filter((m) => m.from === 'a' && !m.seen).length; emit();
+    }, () => {});
+  }
+  CL.send = function (text) {
+    text = String(text || '').trim().slice(0, 1000); if (!text || !CL.user) return Promise.reject(new Error('empty'));
+    const ref = db.collection(INBOX).doc(CL.user.uid);
+    const names = summary().map((k) => k.name).join('، ');
+    return db.runTransaction(async (tx) => {
+      const d = await tx.get(ref); const items = (d.exists && d.data().items) || [];
+      items.push({ from: 'u', t: text, at: Date.now() });
+      tx.set(ref, { items: items.slice(-100), names: names, email: CL.user.email || '', open: true, lastAt: Date.now() }, { merge: true });
+    });
+  };
+  CL.markSeen = function () {
+    if (!CL.unread || !CL.user) return;
+    const ref = db.collection(INBOX).doc(CL.user.uid);
+    db.runTransaction(async (tx) => { const d = await tx.get(ref); if (!d.exists) return; tx.update(ref, { items: (d.data().items || []).map((m) => m.from === 'a' ? Object.assign({}, m, { seen: true }) : m) }); }).catch(() => {});
+  };
+
+  /* ---------- الحساب: ربط الدخول المجهول بـ Google أو بالإيميل (دون فقدان شيء) ---------- */
+  const restoreOffer = async (uid) => {
+    try { const b = await db.collection(BACKUP).doc(uid).get(); return b.exists ? b.data().data : null; } catch (e) { return null; }
+  };
+  CL.linkGoogle = async function () {
+    const pr = new firebase.auth.GoogleAuthProvider();
+    try { await auth.currentUser.linkWithPopup(pr); }
+    catch (e) {
+      if (e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use') { await auth.signInWithCredential(e.credential); return { existing: await restoreOffer(auth.currentUser.uid) }; }
+      if (/popup|operation-not-supported/.test(e.code || '')) { await auth.currentUser.linkWithRedirect(pr); return {}; }
+      throw e;
+    }
+    CL.push(true); return {};
+  };
+  CL.linkEmail = async function (email, pw, existing) {
+    const cred = firebase.auth.EmailAuthProvider.credential(email, pw);
+    if (existing) { await auth.signInWithEmailAndPassword(email, pw); return { existing: await restoreOffer(auth.currentUser.uid) }; }
+    await auth.currentUser.linkWithCredential(cred); CL.push(true); return {};
+  };
+  CL.signOut = async function () { await auth.signOut(); };
+  CL.errText = (e) => ({ 'auth/wrong-password': 'كلمة المرور غير صحيحة', 'auth/invalid-credential': 'الإيميل أو كلمة المرور غير صحيحة', 'auth/user-not-found': 'لا يوجد حساب بهذا الإيميل',
+    'auth/email-already-in-use': 'هذا الإيميل مسجّل من قبل؛ اختر «لدي حساب»', 'auth/weak-password': 'كلمة المرور قصيرة (6 أحرف على الأقل)', 'auth/invalid-email': 'الإيميل غير صحيح',
+    'auth/network-request-failed': 'لا يوجد اتصال بالإنترنت', 'auth/popup-closed-by-user': 'أُغلقت نافذة الدخول', 'auth/operation-not-allowed': 'هذا النوع من الدخول غير مفعّل بعد' })[e && e.code] || 'تعذّر الإكمال، حاول مرة أخرى';
+
+  CL.start = function (st) {
+    store = st;
+    if (!CL.enabled() || typeof fetch === 'undefined' || location.protocol === 'file:' || window.__KONOZ_TEST__) return;
+    const boot = () => {
+      if (CL.ready || !navigator.onLine) return; CL.ready = 'loading';
+      load('firebase-app-compat.js').then(() => Promise.all([load('firebase-auth-compat.js'), load('firebase-firestore-compat.js')])).then(() => {
+        firebase.initializeApp(CFG); auth = firebase.auth(); db = firebase.firestore(); CL.ready = true;
+        auth.onAuthStateChanged((u) => {
+          if (!u) { auth.signInAnonymously().catch(() => {}); return; }
+          const first = !CL.user || CL.user.uid !== u.uid; CL.user = u; emit();
+          if (first) { watchInbox(); CL.push(true); }
+        });
+        const prevSave = store.onSave; store.onSave = (json) => { if (prevSave) prevSave(json); CL.push(); };
+      }).catch(() => { CL.ready = false; });
+    };
+    setTimeout(boot, 2500); window.addEventListener('online', boot);
+  };
 })();
 
 </script>

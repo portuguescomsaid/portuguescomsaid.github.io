@@ -49,6 +49,7 @@
   }
   A.helpers = (p) => ({
     sectionDone: (s) => lessonsOf(s).every((l) => done(p, l.id)),
+    secProgress: (s) => secProgress(p, s),
     mastered: Object.keys(p.items).filter((id) => K.srs.status(p, id, now()) === 'mastered').length
   });
   function checkBadges(p) {
@@ -796,13 +797,14 @@
       tg2('motion', '✨ الحركات والاحتفالات') +
       '<div class="card">' + tg('timer', '⏱️ المؤقت في المسابقات', 'متوقف افتراضيًا، ولا يعمل أثناء قراءة السؤال') + '</div>' +
       '<h3 class="h">📦 العمل دون إنترنت</h3><div class="card small" id="packs">' + packsHTML() + '</div>' +
+      cloudHTML() +
       '<h3 class="h">💾 النسخ الاحتياطي</h3><div class="card"><p class="small">احفظ تقدّم <b>جميع الأطفال</b> في ملف، واستعده على هذا الجهاز أو جهاز آخر. ' + (last ? 'آخر نسخة: ' + K.dayKey(last) : '<b>لم تُحفظ أي نسخة بعد.</b>') + '</p>' +
       '<button class="btn primary wide" id="ex">⬇️ حفظ / مشاركة نسخة احتياطية</button><button class="btn ghost wide" id="cp">📋 نسخ رمز النسخة الاحتياطية</button>' +
       '<label class="btn ghost wide file">⬆️ استعادة من ملف<input type="file" accept="application/json,.json,text/plain" id="im" hidden></label><button class="btn ghost wide" id="ps">📥 استعادة من رمز منسوخ</button>' +
       '<p class="muted tiny">💡 على iPhone احفظ الملف في «الملفات» أو أرسله لنفسك. البيانات محفوظة أيضًا تلقائيًا في نسختين داخل المتصفح.</p></div>' +
       '<h3 class="h">👤 الملف الشخصي</h3><div class="card"><button class="btn ghost wide" id="ren">✏️ تعديل الاسم أو العمر</button><button class="btn ghost wide" id="rediag">🧭 إعادة اختبار تحديد المستوى</button><button class="btn danger wide" id="del">🗑️ حذف ملف ' + h(p.name) + ' وكل بياناته</button></div>' +
-      '<h3 class="h">🔒 الخصوصية</h3><div class="card small"><p>كنوز لا يجمع بيانات شخصية، ولا يحتوي على إعلانات أو تتبع أو مشتريات أو محادثات. الأسماء والتقدم محفوظة على هذا الجهاز فقط، ولا تُرسل إلى أي خادم أو خدمة صوت.</p><p>🎙️ أصوات الراوي وسِراج مولَّدة بالذكاء الاصطناعي بنماذج مفتوحة المصدر مرخّصة للاستخدام المجاني، وليست أصوات أشخاص حقيقيين. تلاوة القرآن الكريم وحدها تسجيلات بشرية لقرّاء معتمدين، ولا تُولَّد آليًا أبدًا.</p><p class="muted">الإصدار ' + K.VERSION + ' — نسخة تجريبية عائلية. المحتوى الديني بانتظار مراجعة مختص قبل أي نشر عام.</p></div></div>';
-    wirePacks(el);
+      '<h3 class="h">🔒 الخصوصية</h3><div class="card small"><p>كنوز بلا إعلانات ولا تتبع ولا مشتريات. التقدّم الكامل محفوظ على هذا الجهاز. عند الاتصال بالإنترنت يُرسل ملخّص فقط لإدارة كنوز (الاسم الأول، العمر، النقاط ونسب التقدّم وآخر نشاط) لمتابعة التطبيق وتحسينه؛ لا صور ولا مواقع ولا أرقام هواتف، ولا يُشارك مع أي جهة. يمكن إيقاف ذلك من «مشاركة التقدّم» أعلاه.</p><p>🎙️ أصوات الراوي وسِراج مولَّدة بالذكاء الاصطناعي بنماذج مفتوحة المصدر مرخّصة للاستخدام المجاني، وليست أصوات أشخاص حقيقيين. تلاوة القرآن الكريم وحدها تسجيلات بشرية لقرّاء معتمدين، ولا تُولَّد آليًا أبدًا.</p><p class="muted">الإصدار ' + K.VERSION + ' — نسخة تجريبية عائلية. المحتوى الديني بانتظار مراجعة مختص قبل أي نشر عام.</p></div></div>';
+    wirePacks(el); wireCloud(el);
     function tg2(k, l) { return '<div class="card">' + tg(k, l) + '</div>'; }
     $$('[data-k]', el).forEach((i) => i.onchange = () => { s[i.dataset.k] = i.checked; save(); if (!i.checked && (i.dataset.k === 'tts')) K.audio.stop(); if (i.dataset.k === 'motion') A.go('settings', {}, true); });
     $$('[data-r]', el).forEach((i) => i.onchange = () => { s[i.dataset.r] = +i.value; save(); if (i.dataset.r === 'sfxVol') U.sfx('correct'); if (i.dataset.r !== 'sfxVol') K.audio.say('هذه هي السرعة ومستوى الصوت الجديد.', { force: true }); });
@@ -872,6 +874,46 @@
     const d = $('#dfb', el); if (d) d.onchange = () => { A.settings().deviceFallback = !d.checked; save(); };
   }
 
+  /* ===== الحساب والرسائل مع الإدارة (ركن الوالدين) ===== */
+  function cloudHTML() {
+    const cl = K.cloud || {}, u = cl.user, off = store.state.meta.cloudOff;
+    const st = off ? '⏸️ مشاركة التقدّم متوقفة' : !u ? (navigator.onLine ? '⏳ جارٍ الاتصال…' : '📴 غير متصل بالإنترنت — يعمل التطبيق عاديًا') : u.isAnonymous ? '👤 بدون حساب (التقدّم محفوظ على هذا الجهاز)' : '✅ مرتبط بالحساب: ' + h(u.email || '');
+    return '<h3 class="h">☁️ الحساب والرسائل</h3><div class="card" id="cloud"><p class="small">' + st + '</p>' +
+      (u && !off ? '<button class="btn primary wide" ' + goAttr('messages') + '>✉️ راسل إدارة كنوز' + (cl.unread ? ' <b class="pill">' + cl.unread + ' رد جديد</b>' : '') + '</button>' : '') +
+      (u && u.isAnonymous && !off ? '<p class="muted tiny">💡 اختياري: اربط حسابًا ليُحفظ تقدّم الأطفال على الإنترنت وتستعيده على أي هاتف.</p><button class="btn ghost wide" id="lg">🔗 ربط بحساب Google</button><button class="btn ghost wide" id="le">📧 ربط بالإيميل</button><button class="btn ghost wide" id="li">🔑 لدي حساب — تسجيل الدخول</button>' : '') +
+      (u && !u.isAnonymous ? '<button class="btn ghost wide" id="lo">↩️ تسجيل الخروج من الحساب (يبقى التقدّم على الجهاز)</button>' : '') +
+      '<label class="toggle"><span><b>📤 مشاركة التقدّم مع إدارة كنوز</b><small>ملخّص فقط: الاسم الأول والعمر والنقاط ونسب التقدّم</small></span><input type="checkbox" id="cs"' + (off ? '' : ' checked') + '><i></i></label></div>';
+  }
+  function afterLogin(r) {
+    if (r && r.existing) U.parentGate('وجدنا تقدّمًا محفوظًا في هذا الحساب. هل تريد استعادته؟ سيستبدل ما على هذا الجهاز.', () => { try { const n = store.importData(r.existing); U.toast('تمت استعادة ' + n + ' ملف ✅'); A.home('who'); } catch (e) { U.toast('تعذّرت الاستعادة'); } });
+    else U.toast('تم ربط الحساب ✅');
+    A.go('settings', { parent: true }, true);
+  }
+  function wireCloud(el) {
+    const cl = K.cloud; const b = (id) => $('#' + id, el);
+    if (b('cs')) b('cs').onchange = (e) => { store.state.meta.cloudOff = !e.target.checked; save(); if (e.target.checked && cl) { cl.start(store); cl.push(true); } U.toast(e.target.checked ? 'تم تفعيل المشاركة' : 'تم إيقاف المشاركة'); A.go('settings', { parent: true }, true); };
+    if (b('lg')) b('lg').onclick = () => cl.linkGoogle().then(afterLogin).catch((e) => U.toast(cl.errText(e)));
+    const emailForm = (existing) => U.modal('<h3>' + (existing ? '🔑 تسجيل الدخول' : '📧 ربط بالإيميل') + '</h3><input class="input" id="em" type="email" placeholder="الإيميل" autocomplete="email"><input class="input" id="pw" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="' + (existing ? 'current-password' : 'new-password') + '"><p class="muted tiny" id="er"></p><div class="row"><button class="btn primary" id="ok">' + (existing ? 'دخول' : 'ربط') + '</button></div>', (m, close) => {
+      $('#ok', m).onclick = () => { const em = $('#em', m).value.trim(), pw = $('#pw', m).value; $('#er', m).textContent = 'لحظة…';
+        cl.linkEmail(em, pw, existing).then((r) => { close(); afterLogin(r); }).catch((e) => { $('#er', m).textContent = cl.errText(e); }); };
+    });
+    if (b('le')) b('le').onclick = () => emailForm(false);
+    if (b('li')) b('li').onclick = () => emailForm(true);
+    if (b('lo')) b('lo').onclick = () => U.parentGate('تسجيل الخروج من الحساب؟ يبقى التقدّم على هذا الجهاز.', () => cl.signOut().then(() => { U.toast('تم تسجيل الخروج'); A.go('settings', { parent: true }, true); }));
+  }
+  S.messages = function (el) {
+    const cl = K.cloud; if (!cl || !cl.user) { el.innerHTML = '<div class="pane">' + backBtn() + '<p>📴 الرسائل تحتاج اتصالًا بالإنترنت.</p></div>'; wire(el); return; }
+    const items = (cl.inbox && cl.inbox.items) || [];
+    const fmt = (t) => { try { return new Date(t).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+    el.innerHTML = '<div class="pane">' + backBtn() + '<h2>✉️ رسائل إدارة كنوز</h2><p class="muted small">اكتب اقتراحًا أو ملاحظة أو مشكلة، وسيصلك الرد هنا.</p><div class="thread">' +
+      (items.length ? items.map((m) => '<div class="msg ' + (m.from === 'a' ? 'adm' : 'me') + '"><b>' + (m.from === 'a' ? '🛡️ الإدارة' : '👨‍👩‍👧 أنتم') + '</b><p>' + h(m.t) + '</p><small>' + fmt(m.at) + '</small></div>').join('') : '<p class="muted center">لا توجد رسائل بعد.</p>') +
+      '</div><textarea class="input" id="mt" maxlength="1000" placeholder="اكتب رسالتك هنا…"></textarea><button class="btn primary wide" id="ms">📨 إرسال</button></div>';
+    cl.markSeen();
+    $('#ms', el).onclick = () => { const t = $('#mt', el).value; if (!t.trim()) return; $('#ms', el).disabled = true;
+      cl.send(t).then(() => { U.toast('تم الإرسال ✅'); setTimeout(() => A.go('messages', {}, true), 600); }).catch(() => { $('#ms', el).disabled = false; U.toast('تعذّر الإرسال، تحقق من الإنترنت'); }); };
+    wire(el);
+  };
+
   /* ===== عينات الأصوات: لاختيار الصوت قبل توليد الملفات (تعمل حتى بلا ملف طفل) ===== */
   S.voices = function (el, prm) {
     if (!prm.loaded) { // عينات Google الحقيقية (إن وُلّدت) تُحمَّل أولًا
@@ -917,6 +959,16 @@
     if (!store.list().length && typeof indexedDB !== 'undefined') {
       IDB.get().then((json) => { try { if (json && store.replaceState(JSON.parse(json))) U.toast('تمت استعادة التقدم المحفوظ ✅'); } catch (e) {} boot(); });
     } else boot();
+    if (K.cloud) {
+      let lastUnread = 0;
+      K.cloud.on((cl) => {
+        if (cl.unread > lastUnread) U.toast('✉️ وصلك رد من إدارة كنوز — تجده في الإعدادات ← ركن الوالدين');
+        lastUnread = cl.unread;
+        if (cur && cur.name === 'messages') A.go('messages', {}, true);
+        else if (cur && cur.name === 'settings' && cur.params && cur.params.parent) { const c = $('#cloud'); if (c && !c.contains(document.activeElement)) A.go('settings', { parent: true }, true); }
+      });
+      K.cloud.start(store);
+    }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').catch(() => { /* قد لا يُسمح في بعض الاستضافات */ });

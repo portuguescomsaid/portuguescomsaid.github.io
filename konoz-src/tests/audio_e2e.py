@@ -26,7 +26,7 @@ def ok(c, m):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
     ctx = b.new_context(viewport={'width': 390, 'height': 844}); ctx.add_init_script(MOCK)
-    pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append('JS ' + str(e)))
+    pg = ctx.new_page(); pg.add_init_script('window.__KONOZ_TEST__=1'); pg.on('pageerror', lambda e: errs.append('JS ' + str(e)))
     pg.goto('http://localhost:8125/'); pg.wait_for_timeout(400)
     # ملفان: حلا (8، قراءة تلقائية متوقفة) ويوسف (6، قراءة تلقائية مفعلة افتراضيًا)
     pg.evaluate("""() => { const S = K.app.store; const h = S.createProfile('حلا', 8, '🐱'); h.diagDone = true; h.placement = {};

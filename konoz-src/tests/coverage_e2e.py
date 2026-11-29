@@ -9,7 +9,7 @@ AUTO = open('tests/e2e.py').read().split('AUTO = """')[1].split('"""')[0]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome'); ctx = b.new_context(viewport={'width': 390, 'height': 844})
     ctx.add_init_script(MOCK); ctx.add_init_script(HOOK)
-    pg = ctx.new_page(); pg.goto('http://localhost:8126/'); pg.wait_for_timeout(300)
+    pg = ctx.new_page(); pg.add_init_script('window.__KONOZ_TEST__=1'); pg.goto('http://localhost:8126/'); pg.wait_for_timeout(300)
     pg.click('text=لنبدأ المغامرة'); pg.wait_for_timeout(300); pg.click('.bubble .speak'); pg.wait_for_timeout(800)
     pg.fill('#nm', 'سمسم'); pg.click('#nx'); pg.wait_for_timeout(200); pg.click('.bubble .speak'); pg.wait_for_timeout(600)
     pg.click('[data-a="6"]'); pg.click('.bubble .speak'); pg.wait_for_timeout(600); pg.click('[data-v="🦁"]'); pg.wait_for_timeout(300)

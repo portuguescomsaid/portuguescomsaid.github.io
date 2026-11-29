@@ -25,7 +25,7 @@ def ok(cond, msg):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='ar')
-    pg = ctx.new_page()
+    pg = ctx.new_page(); pg.add_init_script('window.__KONOZ_TEST__=1')
     pg.on('pageerror', lambda e: errors.append('JS: ' + str(e)))
     pg.on('console', lambda m: m.type == 'error' and errors.append('console: ' + m.text))
     pg.goto('http://localhost:8123/'); pg.wait_for_timeout(500)
@@ -115,7 +115,7 @@ with sync_playwright() as p:
     with pg.expect_download() as d: pg.click('#ex')
     path = d.value.path(); dump = open(path).read(); ok('"app": "konoz"' in dump, 'تصدير نسخة احتياطية')
     # الاستعادة بعد مسح البيانات
-    ctx2 = b.new_context(viewport={'width': 390, 'height': 844}); pg2 = ctx2.new_page(); pg2.goto('http://localhost:8123/'); pg2.wait_for_timeout(300)
+    ctx2 = b.new_context(viewport={'width': 390, 'height': 844}); pg2 = ctx2.new_page(); pg2.add_init_script('window.__KONOZ_TEST__=1'); pg2.goto('http://localhost:8123/'); pg2.wait_for_timeout(300)
     ok(pg2.is_visible('text=لنبدأ المغامرة'), 'جهاز جديد بلا بيانات يبدأ بالترحيب')
     pg2.evaluate("(t)=>{K.app.store.importData(t);K.app.home('who')}", dump); pg2.wait_for_timeout(200)
     ok(pg2.evaluate("K.app.store.list().length") == 2, 'استعادة التقدم على جهاز آخر'); pg2.screenshot(path='tests/shots/28-restored.png'); ctx2.close()
