@@ -58,7 +58,7 @@ with sync_playwright() as p:
     for sid in pg.evaluate("K.content.sections.map(s=>s.id)"): pg.evaluate(f"K.app.go('section',{{s:'{sid}'}})"); drain()
     for g in ['memory', 'maze']: pg.evaluate(f"K.app.go('game',{{g:'{g}'}})"); drain()
     pg.evaluate("K.app.go('family',{mode:'vs'})"); pg.evaluate("document.querySelector('.bubble .speak').click()"); drain()
-    pg.evaluate("K.app.go('settings')"); [pg.click(s) or drain() for s in ['#tt', '#ts']]
+    pg.evaluate("K.app.go('settings',{parent:true})"); [pg.click(s) or drain() for s in ['#tt', '#ts']]
     units = pg.evaluate("window.__units"); b.close()
 srv.terminate()
 seen = {}

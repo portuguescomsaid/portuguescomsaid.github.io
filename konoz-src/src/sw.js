@@ -1,6 +1,6 @@
 /* عامل خدمة كنوز: الصفحة من الشبكة أولًا (لتصل التحديثات)، والصوت والأيقونات من الذاكرة أولًا (للعمل دون إنترنت).
    بيانات الأطفال لا تمر من هنا أبدًا؛ هي في localStorage وIndexedDB على الجهاز فقط. غيّر VERSION عند كل نشر. */
-const VERSION = 'konoz-v0.4.0';
+const VERSION = 'konoz-v0.4.1';
 const SFX = ['open','tap','select','correct','wrong','points','star','win','badge','chest','lesson','levelup','match','gamewin','daily','achieve'].map((n) => 'audio/sfx/' + n + '.mp3');
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'audio/narration/manifest.json', 'audio/quran/manifest.json'].concat(SFX);
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

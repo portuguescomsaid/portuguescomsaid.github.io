@@ -1671,9 +1671,10 @@ K.voiceSamples = [
   };
   AU.loadManifest = function () {
     try {
-      fetch(AU.base + 'narration/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {}).then((m) => { AU.manifest = (m && m.files) || m || {}; delete AU.manifest.files; }).catch(() => {});
-      fetch(AU.base + 'quran/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((m) => { AU.quran = m; }).catch(() => {});
-    } catch (e) { /* اختياري */ }
+      const a = fetch(AU.base + 'narration/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {}).then((m) => { AU.manifest = (m && m.files) || m || {}; delete AU.manifest.files; }).catch(() => {});
+      const b = fetch(AU.base + 'quran/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((m) => { AU.quran = m; }).catch(() => {});
+      return Promise.all([a, b]);
+    } catch (e) { return Promise.resolve(); }
   };
 
   /* ---------- اختيار صوت الجهاز العربي الأفضل ---------- */
@@ -3055,13 +3056,27 @@ K.voiceSamples = [
   };
 
   /* ===== 20. الإعدادات: الصوت، النسخ الاحتياطي، الملف ===== */
-  S.settings = function (el) {
+  S.settings = function (el, prm) {
     const p = P(), s = p.settings;
+    if (!prm || !prm.parent) { // ما يراه الطفل: الصوت والحركة فقط؛ الباقي في ركن الوالدين
+      const tgk = (k, label, sub) => '<label class="toggle"><span><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><input type="checkbox" data-k="' + k + '"' + (s[k] ? ' checked' : '') + '><i></i></label>';
+      const slk = (k, label, min, max, step, l1, l2) => '<label class="slider"><b>' + label + '</b><span class="sl-row"><small>' + l1 + '</small><input type="range" data-r="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + s[k] + '"><small>' + l2 + '</small></span></label>';
+      el.innerHTML = '<div class="pane">' + backBtn() + '<h2>⚙️ الإعدادات — ' + h(p.name) + '</h2>' +
+        '<h3 class="h">🔊 الصوت</h3><div class="card">' + tgk('tts', '🗣️ صوت الراوي وسراج', 'قراءة الأسئلة والدروس والقصص') + tgk('autoRead', '📢 القراءة التلقائية', 'يقرأ السؤال والخيارات تلقائيًا') +
+        slk('rate', '🐢 سرعة القراءة 🐇', 0.6, 1.2, 0.05, 'أبطأ', 'أسرع') + slk('voiceVol', '🎙️ مستوى صوت الراوي', 0, 1, 0.05, '🔈', '🔊') +
+        tgk('sound', '🎵 المؤثرات الصوتية') + slk('sfxVol', '🎵 مستوى المؤثرات', 0, 1, 0.05, '🔈', '🔊') + '</div>' +
+        '<div class="card">' + tgk('motion', '✨ الحركات والاحتفالات') + tgk('timer', '⏱️ المؤقت في المسابقات', 'متوقف افتراضيًا') + '</div>' +
+        '<button class="btn ghost wide" id="pc">🔐 ركن الوالدين (النسخ الاحتياطي، الملف، الأصوات)</button></div>';
+      $$('[data-k]', el).forEach((i) => i.onchange = () => { s[i.dataset.k] = i.checked; save(); if (!i.checked && i.dataset.k === 'tts') K.audio.stop(); if (i.dataset.k === 'motion') A.go('settings', {}, true); });
+      $$('[data-r]', el).forEach((i) => i.onchange = () => { s[i.dataset.r] = +i.value; save(); if (i.dataset.r === 'sfxVol') U.sfx('correct'); else K.audio.say('هذه هي السرعة ومستوى الصوت الجديد.', { force: true }); });
+      $('#pc', el).onclick = () => U.parentGate('ركن الوالدين: إعدادات متقدمة ونسخ احتياطي.', () => A.go('settings', { parent: true }, true));
+      wire(el); return;
+    }
     const tg = (k, label, sub) => '<label class="toggle"><span><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><input type="checkbox" data-k="' + k + '"' + (s[k] ? ' checked' : '') + '><i></i></label>';
     const sl = (k, label, min, max, step, l1, l2) => '<label class="slider"><b>' + label + '</b><span class="sl-row"><small>' + l1 + '</small><input type="range" data-r="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + s[k] + '"><small>' + l2 + '</small></span></label>';
     const voices = K.audio.voices(); const auto = K.audio.pickVoice();
     const last = store.state.meta.lastBackup;
-    el.innerHTML = '<div class="pane">' + backBtn() + '<h2>⚙️ الإعدادات — ' + h(p.name) + '</h2><p class="muted small">كل إعداد هنا خاص بـ ' + h(p.name) + ' وحده.</p>' +
+    el.innerHTML = '<div class="pane">' + backBtn() + '<h2>🔐 ركن الوالدين — ' + h(p.name) + '</h2><p class="muted small">إعدادات الصوت هنا خاصة بـ ' + h(p.name) + '؛ النسخ الاحتياطي يشمل جميع الأطفال.</p>' +
       '<h3 class="h">🔊 الصوت</h3><div class="card">' +
       tg('tts', '🗣️ صوت الراوي وسراج', 'قراءة الأسئلة والدروس والقصص') + tg('autoRead', '📢 القراءة التلقائية', 'يقرأ السؤال والخيارات تلقائيًا — مهم لمن لا يجيد القراءة') +
       sl('rate', '🐢 سرعة القراءة 🐇', 0.6, 1.2, 0.05, 'أبطأ', 'أسرع') + sl('voiceVol', '🎙️ مستوى صوت الراوي', 0, 1, 0.05, '🔈', '🔊') +
@@ -3073,7 +3088,7 @@ K.voiceSamples = [
       '<button class="btn ghost wide" ' + goAttr('voices') + '>🎧 عينات الأصوات العربية (لاختيار الصوت النهائي)</button></div>' +
       tg2('motion', '✨ الحركات والاحتفالات') +
       '<div class="card">' + tg('timer', '⏱️ المؤقت في المسابقات', 'متوقف افتراضيًا، ولا يعمل أثناء قراءة السؤال') + '</div>' +
-      '<h3 class="h">📦 الصوت المسجّل والعمل دون إنترنت</h3><div class="card small" id="packs">' + packsHTML() + '</div>' +
+      '<h3 class="h">📦 العمل دون إنترنت</h3><div class="card small" id="packs">' + packsHTML() + '</div>' +
       '<h3 class="h">💾 النسخ الاحتياطي</h3><div class="card"><p class="small">احفظ تقدّم <b>جميع الأطفال</b> في ملف، واستعده على هذا الجهاز أو جهاز آخر. ' + (last ? 'آخر نسخة: ' + K.dayKey(last) : '<b>لم تُحفظ أي نسخة بعد.</b>') + '</p>' +
       '<button class="btn primary wide" id="ex">⬇️ حفظ / مشاركة نسخة احتياطية</button><button class="btn ghost wide" id="cp">📋 نسخ رمز النسخة الاحتياطية</button>' +
       '<label class="btn ghost wide file">⬆️ استعادة من ملف<input type="file" accept="application/json,.json,text/plain" id="im" hidden></label><button class="btn ghost wide" id="ps">📥 استعادة من رمز منسوخ</button>' +
@@ -3119,22 +3134,34 @@ K.voiceSamples = [
   }
   const PACK_NAMES = Object.assign({ common: 'التعليمات وسراج', quran: 'تلاوات القرآن' }, Object.fromEntries(C.sections.map((x) => [x.id, x.title])));
   function packsHTML() {
-    const g = packGroups(); const keys = Object.keys(g);
-    const st = A.settings();
-    if (!keys.length) return '<p>✅ التطبيق والمؤثرات محفوظة على الجهاز بعد أول فتح.</p><p>🗣️ الراوي الآن هو صوت الجهاز. بعد توليد الصوت المسجّل ستظهر هنا حزمة لكل قسم لتحميلها.</p>';
-    return '<p>🎙️ الصوت المسجّل متوفر: ' + Object.keys(K.audio.manifest).length + ' مقطعًا. حمّل الحزم ليعمل الصوت دون إنترنت:</p>' +
-      keys.map((k) => '<div class="pack"><span>' + h(PACK_NAMES[k] || k) + ' <small>(' + g[k].length + ')</small></span><button class="btn small" data-pack="' + h(k) + '">⬇️ تحميل</button></div>').join('') +
-      '<label class="toggle"><span><b>🔇 الأصوات المسجّلة فقط</b><small>لا يُستخدم صوت الجهاز إطلاقًا؛ ما ليس له تسجيل يبقى صامتًا (مثل أسماء الأطفال والحساب السريع)</small></span><input type="checkbox" id="dfb"' + (st.deviceFallback === false ? ' checked' : '') + '><i></i></label>';
+    const n = Object.values(packGroups()).reduce((x, f) => x + f.length, 0);
+    if (!n) return '<p>✅ التطبيق محفوظ على الجهاز بعد أول فتح.</p>';
+    const done = (store.state.meta.audioCached || 0) >= n;
+    return '<p>' + (done ? '✅ كل الأصوات (' + n + ' مقطعًا) محفوظة على الجهاز وتعمل دون إنترنت.' : '⏳ تُحفظ الأصوات تلقائيًا في الخلفية عند الاتصال بالإنترنت (' + n + ' مقطعًا).') + '</p>' +
+      '<button class="btn ghost wide" id="dlall">' + (done ? '🔄 تحديث الأصوات المحفوظة' : '⬇️ حفظ كل الأصوات الآن') + '</button>' +
+      '<label class="toggle"><span><b>🔇 الأصوات المسجّلة فقط</b><small>لا يُستخدم صوت الجهاز إطلاقًا؛ ما ليس له تسجيل يبقى صامتًا (مثل أسماء الأطفال والحساب السريع)</small></span><input type="checkbox" id="dfb"' + (A.settings().deviceFallback === false ? ' checked' : '') + '><i></i></label>';
+  }
+  /* حفظ كل مقاطع الصوت في ذاكرة الجهاز تلقائيًا (بهدوء، 4 ملفات معًا) ليعمل التطبيق دون إنترنت */
+  let caching = null;
+  function cacheAllAudio(onProgress) {
+    if (caching) return caching;
+    if (!('caches' in window) || !navigator.onLine) return Promise.resolve(false);
+    const files = [].concat.apply([], Object.values(packGroups())); if (!files.length) return Promise.resolve(false);
+    caching = caches.open(PACK_CACHE).then(async (c) => {
+      let i = 0, done = 0, fail = 0;
+      const worker = async () => { while (i < files.length) { const url = K.audio.base + files[i++];
+        try { if (!(await c.match(url))) { const r = await fetch(url); if (r.ok) await c.put(url, r); else fail++; } } catch (e) { fail++; }
+        done++; if (onProgress && done % 20 === 0) onProgress(done, files.length); } };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      if (!fail) { store.state.meta.audioCached = files.length; save(); }
+      return !fail;
+    }).catch(() => false).finally(() => { caching = null; });
+    return caching;
   }
   function wirePacks(el) {
-    const g = packGroups();
-    $$('[data-pack]', el).forEach((b) => b.onclick = async () => {
-      const files = g[b.dataset.pack]; if (!('caches' in window)) return U.toast('التخزين غير مدعوم في هذا المتصفح');
-      b.disabled = true; let done = 0;
-      try { const c = await caches.open(PACK_CACHE);
-        for (const f of files) { const url = K.audio.base + f; if (!(await c.match(url))) { const r = await fetch(url); if (r.ok) await c.put(url, r); } done++; if (done % 10 === 0) b.textContent = Math.round((done / files.length) * 100) + '%'; }
-        b.textContent = '✅ محمّلة'; } catch (e) { b.disabled = false; b.textContent = '⬇️ إعادة المحاولة'; U.toast('تعذّر التحميل، تحقق من الإنترنت'); }
-    });
+    const b = $('#dlall', el);
+    if (b) b.onclick = () => { b.disabled = true; b.textContent = '⏳ جارٍ الحفظ…'; store.state.meta.audioCached = 0;
+      cacheAllAudio((d, t) => { b.textContent = '⏳ ' + Math.round((d / t) * 100) + '%'; }).then((ok) => { b.disabled = false; b.textContent = ok ? '✅ تم الحفظ' : '⬇️ إعادة المحاولة'; if (!ok) U.toast('تعذّر الحفظ، تحقق من الإنترنت'); }); };
     const d = $('#dfb', el); if (d) d.onchange = () => { A.settings().deviceFallback = !d.checked; save(); };
   }
 
@@ -3178,7 +3205,7 @@ K.voiceSamples = [
       render();
       if (K.memoryOnly) setTimeout(() => U.toast('⚠️ الحفظ غير متاح في هذا المتصفح، سيضيع التقدم عند الإغلاق'), 800);
     };
-    K.audio.loadManifest();
+    K.audio.loadManifest().then(() => setTimeout(() => { const n = Object.values(packGroups()).reduce((x, f) => x + f.length, 0); if (n && (store.state.meta.audioCached || 0) < n) cacheAllAudio(); }, 4000));
     // إن كان التخزين الأساسي فارغًا نحاول الاستعادة من النسخة المرآتية
     if (!store.list().length && typeof indexedDB !== 'undefined') {
       IDB.get().then((json) => { try { if (json && store.replaceState(JSON.parse(json))) U.toast('تمت استعادة التقدم المحفوظ ✅'); } catch (e) {} boot(); });

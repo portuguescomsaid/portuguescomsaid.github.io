@@ -75,9 +75,10 @@
   };
   AU.loadManifest = function () {
     try {
-      fetch(AU.base + 'narration/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {}).then((m) => { AU.manifest = (m && m.files) || m || {}; delete AU.manifest.files; }).catch(() => {});
-      fetch(AU.base + 'quran/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((m) => { AU.quran = m; }).catch(() => {});
-    } catch (e) { /* اختياري */ }
+      const a = fetch(AU.base + 'narration/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {}).then((m) => { AU.manifest = (m && m.files) || m || {}; delete AU.manifest.files; }).catch(() => {});
+      const b = fetch(AU.base + 'quran/manifest.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((m) => { AU.quran = m; }).catch(() => {});
+      return Promise.all([a, b]);
+    } catch (e) { return Promise.resolve(); }
   };
 
   /* ---------- اختيار صوت الجهاز العربي الأفضل ---------- */

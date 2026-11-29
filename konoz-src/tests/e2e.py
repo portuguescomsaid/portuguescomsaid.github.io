@@ -111,7 +111,7 @@ with sync_playwright() as p:
     after = pg.evaluate("(()=>{const p=K.app.store.active();return [p.xp,p.coins,p.equipped.frame]})()")
     ok(after[0] == before[0] and after[1] == before[1] - 50 and after[2] == 'gold', f'الشراء يخصم الرصيد فقط {before}→{after}')
     pg.evaluate("K.app.go('map')"); pg.screenshot(path='tests/shots/26-map.png', full_page=True)
-    pg.evaluate("K.app.go('settings')"); pg.screenshot(path='tests/shots/27-settings.png', full_page=True)
+    pg.evaluate("K.app.go('settings',{parent:true})"); pg.screenshot(path='tests/shots/27-settings.png', full_page=True)
     with pg.expect_download() as d: pg.click('#ex')
     path = d.value.path(); dump = open(path).read(); ok('"app": "konoz"' in dump, 'تصدير نسخة احتياطية')
     # الاستعادة بعد مسح البيانات

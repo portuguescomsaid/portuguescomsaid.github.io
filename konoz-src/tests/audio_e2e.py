@@ -121,7 +121,7 @@ with sync_playwright() as p:
     ok(all(off), 'المؤثرات الصوتية تعمل دون إنترنت بعد التحميل الأول')
     pg.reload(); pg.wait_for_timeout(800); ok(pg.is_visible('text=مغامرة اليوم'), 'التطبيق يفتح دون إنترنت'); ctx.set_offline(False)
     # 13) شاشة الإعدادات والعينات والمعرفة
-    pg.evaluate("K.app.go('settings')"); pg.wait_for_timeout(200); pg.screenshot(path='tests/shots/44-settings-audio.png', full_page=True)
+    pg.evaluate("K.app.go('settings',{parent:true})"); pg.wait_for_timeout(200); pg.screenshot(path='tests/shots/44-settings-audio.png', full_page=True)
     pg.evaluate("K.app.go('voices')"); pg.wait_for_timeout(200); pg.screenshot(path='tests/shots/45-voices.png', full_page=True)
     pg.evaluate("K.app.go('knowledge')"); pg.wait_for_timeout(200); pg.screenshot(path='tests/shots/46-knowledge.png', full_page=True)
     pg.evaluate("K.app.home('home')"); pg.wait_for_timeout(300); pg.screenshot(path='tests/shots/47-home.png', full_page=True)
