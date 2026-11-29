@@ -38,12 +38,12 @@ jobs:
         with: { python-version: '3.11' }
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg unzip p7zip-full
         if: ${{ inputs.mode != 'list' }}
-      - name: تنزيل التلاوات الرسمية آية بآية (خادم المجمع أو نسخته المؤرشفة)
+      - name: تنزيل تلاوة بشرية آية بآية (Islamic Network، ثم أرشيف المجمع احتياطًا)
         env:
           KONOZ_SURAHS: ${{ inputs.surahs }}
         run: |
           [ -n "$KONOZ_SURAHS" ] || unset KONOZ_SURAHS
-          node tools/quran/archive.mjs
+          node tools/quran/islamicnetwork.mjs || node tools/quran/archive.mjs
       - name: بناء التطبيق ونشره
         if: ${{ inputs.mode != 'list' }}
         run: |
