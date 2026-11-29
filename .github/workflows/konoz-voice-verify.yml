@@ -49,6 +49,11 @@ jobs:
         working-directory: konoz-src
         run: |
           node tools/tts/corpus.mjs
+          if grep -q '^only: dropped' tools/tts/lab/verify.txt; then
+            python3 -c "import json;c=json.load(open('tools/tts/corpus.json'));m=json.load(open('src/audio/narration/manifest.json'))['files'];json.dump([u['key'] for u in c if u['key'] not in m],open('/tmp/only.json','w'))"
+            export KONOZ_ONLY=/tmp/only.json KONOZ_TRIES=$(grep -oP '^tries:\s*\K\d+' tools/tts/lab/verify.txt || echo 12)
+            echo "إصلاح $(python3 -c "import json;print(len(json.load(open('/tmp/only.json'))))") جملة فقط"
+          fi
           python tools/tts/lab/verify.py ${{ needs.plan.outputs.narrator }} ${{ needs.plan.outputs.siraj }} ${{ matrix.shard }} ${{ needs.plan.outputs.n }} tools/tts/corpus.json tools/tts/candidates.json src/audio ../out
       - uses: actions/upload-artifact@v4
         if: always()
@@ -68,7 +73,9 @@ jobs:
           python3 - <<'PY'
           import json, glob, os, shutil
           A = 'konoz-src/src/audio'; C = json.load(open('konoz-src/tools/tts/candidates.json'))
+          PATCH = any(l.strip() == 'only: dropped' for l in open('konoz-src/tools/tts/lab/verify.txt'))
           files, dropped, how = {}, [], {}
+          if PATCH: files = dict(json.load(open(A + '/narration/manifest.json'))['files']); how = dict(json.load(open(A + '/narration/qa.json')).get('how', {}))
           for part in glob.glob('dl/verify-*/verify-*.json'):
               base = os.path.dirname(part)
               for k, r in json.load(open(part, encoding='utf-8')).items():
@@ -80,7 +87,7 @@ jobs:
           for f in glob.glob(A + '/narration/*/*.mp3'):
               if os.path.relpath(f, A) not in keep: os.remove(f)
           json.dump({'voices': C['voices'], 'files': files}, open(A + '/narration/manifest.json', 'w'))
-          total = len(files) + len(dropped)
+          total = len(files) + len(dropped); how['fixed_now'] = sum(1 for p in glob.glob('dl/verify-*/verify-*.json') for r in json.load(open(p, encoding='utf-8')).values() if r.get('rel')) if PATCH else 0
           qa = {'checked': total, 'approved': len(files), 'accuracy': round(100 * len(files) / max(1, total)), 'how': how, 'dropped': dropped}
           json.dump(qa, open(A + '/narration/qa.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
           print('approved', len(files), 'of', total, how, 'dropped', len(dropped))

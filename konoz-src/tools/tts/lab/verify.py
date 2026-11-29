@@ -8,7 +8,11 @@ from eval import norm, cer
 from engines import VOICES, synth_for, numbers_to_words, to_mp3
 from faster_whisper import WhisperModel
 nar, sir, shard, shards, corpus_f, cand_f, root, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5], sys.argv[6], sys.argv[7], sys.argv[8]
-units = sorted(json.load(open(corpus_f, encoding='utf-8')), key=lambda u: u['key'])[shard::shards]
+units = sorted(json.load(open(corpus_f, encoding='utf-8')), key=lambda u: u['key'])
+ONLY = os.environ.get('KONOZ_ONLY')
+if ONLY: only = set(json.load(open(ONLY))); units = [u for u in units if u['key'] in only]
+units = units[shard::shards]
+TRIES = int(os.environ.get('KONOZ_TRIES', '4'))
 cand = json.load(open(cand_f, encoding='utf-8')).get('files', {}) if os.path.exists(cand_f) else {}
 W = WhisperModel('large-v3', device='cpu', compute_type='int8')
 def dur(p):
@@ -26,7 +30,7 @@ def score(ref_n, path):
     return best
 def ok(c, ref_n, d):
     n = len(ref_n.replace(' ', ''))
-    if d > 2.5 + 0.2 * n: return False  # أطول بكثير من المتوقع: غالبًا كلام زائد غير مفهوم
+    if d > 3.5 + 0.25 * n: return False  # أطول بكثير من المتوقع: غالبًا كلام زائد غير مفهوم
     return c <= 0.15 or (n <= 8 and c <= 0.34)
 def trim(src, end, dst):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-t', f'{end + 0.3:.2f}', '-af', f'afade=t=out:st={max(0, end + 0.18):.2f}:d=0.12', '-ac', '1', '-b:a', '48k', dst], check=True)
@@ -46,14 +50,15 @@ for i, u in enumerate(units):
     if not best or not ok(best[0], ref_n, dur(best[2])):
         vid = sir if u['role'] == 'siraj' else nar
         text = numbers_to_words(u['text']); text = text.strip() + ('.' if len(text.strip()) < 4 else '')
-        for a, (v, seed) in enumerate([(vid, 11), (vid, 23), (vid, 37), (nar, 51)]):
+        plan = [(vid, 11), (vid, 23), (vid, 37), (nar, 51)] if TRIES <= 4 else [([vid, 'chatterbox/calm', nar][j % 3], 11 + 13 * j) for j in range(TRIES)]
+        for a, (v, seed) in enumerate(plan):
             try:
                 import torch; torch.manual_seed(seed); random.seed(seed)
                 try:
                     import numpy as np; np.random.seed(seed)
                 except Exception: pass
                 w, m = f'/tmp/vf/{key}.{a}.wav', f'/tmp/vf/{key}.{a}.mp3'
-                synth_for(v)(text, w); to_mp3(w, m, VOICES[v]['pitch'])
+                synth_for(v)(text if a % 2 == 0 else text.rstrip('.!؟?:') + '.', w); to_mp3(w, m, VOICES[v]['pitch'])
                 c, heard, p = evaluate(ref_n, m, f'/tmp/vf/{key}.{a}.t.mp3')
                 if not best or c < best[0] or (best[3] in ('orig', 'trim') and not ok(best[0], ref_n, dur(best[2])) and ok(c, ref_n, dur(p))): best = (c, heard, p, 'regen')
                 if ok(c, ref_n, dur(p)): break

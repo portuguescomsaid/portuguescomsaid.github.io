@@ -17,7 +17,7 @@ export function buildCorpus() {
   const add = (role, text, pack) => {
     if (text == null) return;
     for (const u of AU.sentences(String(text))) {
-      const t = AU.clean(u); if (!t || AU.quranOf(u)) continue; // القرآن لا يُولَّد آليًا أبدًا
+      const t = AU.clean(u); if (!t || !/[\u0621-\u064A0-9]/.test(t) || AU.quranOf(u)) continue; // القرآن لا يُولَّد آليًا أبدًا
       const key = AU.key(role, u);
       if (!map.has(key)) map.set(key, { key, role, text: t, pack: pack || 'common' });
     }

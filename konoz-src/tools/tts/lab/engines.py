@@ -6,6 +6,7 @@ VOICES = {
   'silma/ref':           dict(title='SILMA TTS — الصوت المرجعي', desc='نموذج عربي فصيح يدعم التشكيل، صوت رجالي هادئ', license='أوزان Apache-2.0 وكود MIT', pitch=1.0, speed=0.95),
   'silma/ref-siraj':     dict(title='SILMA TTS — بنبرة مرفوعة وأسرع قليلًا (لسراج)', desc='نفس الصوت مع رفع النبرة', license='أوزان Apache-2.0 وكود MIT', pitch=1.2, speed=1.05, siraj=True),
   'chatterbox/default':  dict(title='Chatterbox — الصوت الافتراضي', desc='نموذج متعدد اللغات معبّر، صوت نسائي', license='MIT (مع علامة مائية صوتية غير مسموعة)', pitch=1.0, exag=0.5, cfg=0.5),
+  'chatterbox/calm':     dict(title='Chatterbox — هادئ (للإصلاح)', desc='نفس الصوت بتعبير أهدأ لإصلاح الكلمات القصيرة', license='MIT (مع علامة مائية صوتية غير مسموعة)', pitch=1.0, exag=0.35, cfg=0.6),
   'chatterbox/lively':   dict(title='Chatterbox — أسلوب حيوي (لسراج)', desc='نفس الصوت بتعبير أكثر حماسًا', license='MIT (مع علامة مائية صوتية غير مسموعة)', pitch=1.0, exag=0.85, cfg=0.3, siraj=True),
 }
 def numbers_to_words(t):
