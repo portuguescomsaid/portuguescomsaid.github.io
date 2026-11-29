@@ -38,3 +38,14 @@ with sync_playwright() as p:
 for o in out: print('•', o['url'], '|', o['text'], '|', o['context'][:160])
 json.dump(out, open('/tmp/kfgqpc-links.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(len(out), 'links')
+
+# فحص الأرشيف: هل توجد نسخ محفوظة من ملفات المجمع الرسمية؟
+import urllib.request
+for q in ['audio.qurancomplex.gov.sa/*', 'download.qurancomplex.gov.sa/*', 'qurancomplex.gov.sa/*', 'dm.qurancomplex.gov.sa/*', 'qsound.qurancomplex.gov.sa/*']:
+    for mt in ['mimetype:audio/mpeg', 'mimetype:application/zip', 'original:.*\\.(mp3|zip|rar)$']:
+        u = 'https://web.archive.org/cdx/search/cdx?url=' + q + '&filter=' + mt + '&limit=40&collapse=urlkey'
+        try:
+            r = urllib.request.urlopen(u, timeout=60).read().decode('utf-8', 'replace')
+            print('CDX', q, mt, '→', len(r.splitlines()))
+            for l in r.splitlines()[:40]: print('  C:', l[:220])
+        except Exception as e: print('CDX err', q, mt, e)

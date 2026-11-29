@@ -1,1 +1,1 @@
-quran-run: 6
+quran-run: 7
