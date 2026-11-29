@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="برتغالي مع سعيد: تطبيق مجاني لتعلّم البرتغالية البرازيلية بالعربي. 250 درس من الصفر لمستوى C1، نطق مكتوب بحروف عربية، حوارات من الحياة بالبرازيل، ألعاب وتمارين، قسم للأطفال، وشهادة لكل مستوى.">
+<link rel="canonical" href="https://portuguescomsaid.github.io/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="برتغالي مع سعيد">
+<meta property="og:title" content="برتغالي مع سعيد | تعلّم البرتغالية البرازيلية بالعربي مجانًا">
+<meta property="og:description" content="250 درس من الصفر لـ C1، نطق بحروف عربية، حوارات وألعاب وقسم للأطفال. مجاني بالكامل.">
+<meta property="og:url" content="https://portuguescomsaid.github.io/">
+<meta property="og:image" content="https://portuguescomsaid.github.io/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="برتغالي مع سعيد | تعلّم البرتغالية البرازيلية بالعربي">
+<meta name="twitter:description" content="تطبيق مجاني: 250 درس من الصفر لـ C1 مع نطق بحروف عربية.">
+<meta name="twitter:image" content="https://portuguescomsaid.github.io/og.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"برتغالي مع سعيد","alternateName":"Português com Said","url":"https://portuguescomsaid.github.io/","applicationCategory":"EducationalApplication","operatingSystem":"Android, iOS, Web","inLanguage":"ar","description":"تطبيق مجاني لتعلّم اللغة البرتغالية البرازيلية للناطقين بالعربية: 250 درس من A1 إلى C1، نطق بحروف عربية، حوارات، ألعاب، قسم للأطفال وشهادات.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"teaches":"Brazilian Portuguese"}</script>
 <meta name="theme-color" content="#0A6B4B">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,7 +31,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<title>Português com Said</title>
+<title>برتغالي مع سعيد | تعلّم البرتغالية البرازيلية بالعربي مجانًا</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Lexend:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -667,6 +683,8 @@ html,body{overflow-x:hidden}
 .lg-mail-link{font-size:14px;color:var(--muted);margin-top:6px}
 #lg-mail{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:6px}#lg-mail[hidden]{display:none}
 #lg-gname{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px;text-align:center}
+
+.lg-desc{font-size:14px;line-height:1.7;color:#4a5a50;margin:6px 0 14px;text-align:center}
 </style>
 </head>
 <body>
@@ -703,7 +721,7 @@ const OWNER_HASH='19b6e281253ebb5a30dd829a5f6b0eb262e3350828884c6edae49967d74f3d
     o=document.createElement('div');o.id='login';
     o.innerHTML=`<div class="lg-box">
       <img src="icon-192.png" alt="" class="lg-ic">
-      <h1>برتغالي مع سعيد</h1><p class="lg-sub">Português com Said</p>
+      <h1>برتغالي مع سعيد</h1><p class="lg-sub">Português com Said</p><p class="lg-desc">تطبيق مجاني لتعلّم <b>البرتغالية البرازيلية بالعربي</b>: 250 درس من الصفر لمستوى C1، نطق مكتوب بحروف عربية، حوارات من الحياة بالبرازيل، ألعاب وتمارين، قسم للأطفال، وشهادة لكل مستوى.</p>
       <div id="lg-form">
         <input id="lg-gname" type="text" placeholder="شو اسمك؟" autocomplete="given-name" maxlength="30">
         <button class="btn primary lg-big" id="lg-guest">🚀 ابدأ فورًا، بدون إيميل</button>
