@@ -2,8 +2,8 @@
 الناتج: /tmp/kfgqpc-links.json  [{url, text, context}]"""
 import json, re
 from playwright.sync_api import sync_playwright
-PAGES = ['https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/', 'https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/page/2/',
-         'https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/page/3/']
+PAGES = ['https://audio.qurancomplex.gov.sa/site/reader.php?Lang=ar', 'https://audio.qurancomplex.gov.sa/site/index.php?Lang=ar',
+         'https://audio.qurancomplex.gov.sa/site/reader.php?Lang=en', 'https://qurancomplex.gov.sa/']
 FILE = re.compile(r'\.(zip|rar|7z|mp3)(\?|$)', re.I)
 out, seen, details = [], set(), []
 with sync_playwright() as p:
@@ -16,6 +16,9 @@ with sync_playwright() as p:
         try: pg.mouse.wheel(0, 4000); pg.wait_for_timeout(1500)
         except Exception: pass
         print('== PAGE', url, '| title:', pg.title(), '| anchors:', len(pg.query_selector_all('a')))
+        for el in pg.query_selector_all('a[href]')[:150]:
+            try: print('   A:', el.get_attribute('href'), '|', (el.inner_text() or '').strip()[:50])
+            except Exception: pass
         print('   TEXT:', pg.inner_text('body')[:900].replace('\n', ' / '))
         for el in pg.query_selector_all('text=تحميل')[:8]:
             try: print('   تحميل →', el.evaluate('(e) => e.closest("a,button,div").outerHTML.slice(0, 400)'))
