@@ -40,6 +40,32 @@
   AU.manifest = {}; // {key: 'narration/<القسم>/<key>.mp3'} — يُملأ بعد توليد الملفات
   AU.hasRecorded = () => Object.keys(AU.manifest).length > 0;
   AU.quran = null; // {reciter, name, files:{'112001':'quran/<reciter>/112001.mp3'}}
+  /* ---------- حماية القرآن: لا يُنطق أي نص قرآني آليًا أبدًا ----------
+     الآيات تُعرف من بطاقات الدروس المعلَّمة quran:true. الآية الكاملة تُشغَّل بالتلاوة البشرية المرخّصة إن وُجدت،
+     وأي جزء من آية (مثل «أكمل الآية») يُتخطّى صامتًا بدل نطقه آليًا. */
+  const nq = (t) => String(t || '').replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[^ء-ي ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  let QI = null;
+  function quranIndex() {
+    if (QI) return QI; QI = { ayah: {}, streams: [] };
+    ((K.content && K.content.lessons) || []).forEach((L) => (L.cards || []).forEach((c) => {
+      if (!c.quran || !c.ayat || !c.t) return;
+      const parts = String(c.t).split(/﴿[^﴾]*﴾/).map(nq).filter(Boolean);
+      parts.forEach((p, i) => { QI.ayah[p] = String(c.ayat.s).padStart(3, '0') + String(c.ayat.from + i).padStart(3, '0'); });
+      QI.streams.push(' ' + parts.join(' ') + ' ');
+    }));
+    return QI;
+  }
+  AU.quranOf = function (t) {
+    t = String(t || '');
+    if ((t.match(/[ً-ْ]/g) || []).length < 2) return null; // النص القرآني في التطبيق مشكول دائمًا
+    const I = quranIndex(); if (!I.streams.length) return null;
+    const segs = t.split(/،?\s*ثم\s+/).map((x) => nq(x.replace(/\.\.\.|___/g, ' '))).filter(Boolean);
+    const keys = segs.map((x) => I.ayah[x]);
+    if (segs.length && keys.every(Boolean)) return { ayat: keys };
+    const all = nq(t.replace(/\.\.\.|___|ثم/g, ' '));
+    return all && I.streams.some((st) => st.indexOf(' ' + all + ' ') >= 0) ? { part: true } : null;
+  };
   /* الأرقام والعمليات الحسابية تُقرأ كوحدات صغيرة (رقم، «زائد»، رقم...) حتى تُغطّى بملفات مسجّلة محدودة العدد */
   const OPW = { '+': 'زائد', '−': 'ناقص', '-': 'ناقص', '×': 'ضرب', '÷': 'تقسيم', '=': 'يساوي' };
   AU.mathUnits = function (t) {
@@ -165,6 +191,19 @@
     const fin = () => { if (finished) return; finished = true; clearTimeout(watchdog); if (!paused) done(); };
     const text = AU.clean(it.text);
     const rate = Math.max(0.5, Math.min(1.5, vol('rate', 0.9) || 0.9));
+    const qr = AU.quranOf(it.text);
+    if (qr) { // تلاوة بشرية فقط، أو صمت — لا صوت جهاز ولا صوت مولّد للقرآن
+      const q = AU.quran, files = qr.ayat && q && q.files ? qr.ayat.map((k) => q.files[k]) : null;
+      if (!files || !files.every(Boolean)) { watchdog = setTimeout(fin, 300); return; }
+      let i = 0;
+      const nextAyah = () => {
+        if (i >= files.length) { clipEl = null; fin(); return; }
+        clipEl = new Audio(AU.base + files[i++]); clipEl.volume = vol('voiceVol', 1);
+        clipEl.onended = () => { if (!finished) setTimeout(nextAyah, 400); }; clipEl.onerror = () => { clipEl = null; fin(); };
+        clipEl.play().catch(() => { clipEl = null; fin(); });
+      };
+      nextAyah(); return;
+    }
     const key = AU.key(AU.role(it), it.text);
     if (AU._onUnit) AU._onUnit({ role: AU.role(it), text: AU.clean(it.text), key: key });
     const file = AU.manifest[key];

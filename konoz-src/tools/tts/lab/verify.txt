@@ -1,0 +1,2 @@
+verify-run: 1
+shards: 24

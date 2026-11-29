@@ -1,0 +1,93 @@
+# التحقق الشامل من أصوات كنوز وإصلاحها: Whisper يستمع إلى كل مقطع، يقصّ الكلام الزائد، ويعيد توليد الخاطئ،
+# ويحذف ما لا يُصلَح (فيُقرأ بصوت الجهاز). يُشغَّل بتعديل konoz-src/tools/tts/lab/verify.txt (shards: N).
+name: konoz-voice-verify
+on:
+  workflow_dispatch:
+  push:
+    paths: ['konoz-src/tools/tts/lab/verify.txt']
+permissions:
+  contents: write
+concurrency:
+  group: konoz-content
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      narrator: ${{ steps.p.outputs.narrator }}
+      siraj: ${{ steps.p.outputs.siraj }}
+      shards: ${{ steps.p.outputs.shards }}
+      n: ${{ steps.p.outputs.n }}
+      engines: ${{ steps.p.outputs.engines }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          C=konoz-src/tools/tts/candidates.json
+          nar=$(python3 -c "import json;print(json.load(open('$C'))['voices']['narrator'])"); sir=$(python3 -c "import json;print(json.load(open('$C'))['voices']['siraj'])")
+          n=$(grep -oP '^shards:\s*\K\d+' konoz-src/tools/tts/lab/verify.txt || echo 20)
+          echo "narrator=$nar" >> $GITHUB_OUTPUT; echo "siraj=$sir" >> $GITHUB_OUTPUT; echo "n=$n" >> $GITHUB_OUTPUT
+          echo "shards=$(python3 -c "import json;print(json.dumps(list(range($n))))")" >> $GITHUB_OUTPUT
+          echo "engines=$(echo "${nar%%/*} ${sir%%/*}" | tr ' ' '\n' | sort -u | tr '\n' ' ')" >> $GITHUB_OUTPUT
+  verify:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: for e in ${{ needs.plan.outputs.engines }}; do bash konoz-src/tools/tts/lab/install.sh $e; done; pip install -q faster-whisper num2words
+      - name: تحقق وإصلاح الشريحة ${{ matrix.shard }}
+        working-directory: konoz-src
+        run: |
+          node tools/tts/corpus.mjs
+          python tools/tts/lab/verify.py ${{ needs.plan.outputs.narrator }} ${{ needs.plan.outputs.siraj }} ${{ matrix.shard }} ${{ needs.plan.outputs.n }} tools/tts/corpus.json tools/tts/candidates.json src/audio ../out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'verify-${{ matrix.shard }}', path: out, if-no-files-found: ignore }
+  merge:
+    needs: [plan, verify]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - name: اعتماد المقاطع السليمة فقط
+        run: |
+          python3 - <<'PY'
+          import json, glob, os, shutil
+          A = 'konoz-src/src/audio'; C = json.load(open('konoz-src/tools/tts/candidates.json'))
+          files, dropped, how = {}, [], {}
+          for part in glob.glob('dl/verify-*/verify-*.json'):
+              base = os.path.dirname(part)
+              for k, r in json.load(open(part, encoding='utf-8')).items():
+                  if r.get('rel'):
+                      os.makedirs(os.path.dirname(os.path.join(A, r['rel'])), exist_ok=True)
+                      shutil.copy(os.path.join(base, r['rel']), os.path.join(A, r['rel'])); files[k] = r['rel']; how[r['how']] = how.get(r['how'], 0) + 1
+                  else: dropped.append(r)
+          keep = set(files.values())
+          for f in glob.glob(A + '/narration/*/*.mp3'):
+              if os.path.relpath(f, A) not in keep: os.remove(f)
+          json.dump({'voices': C['voices'], 'files': files}, open(A + '/narration/manifest.json', 'w'))
+          total = len(files) + len(dropped)
+          qa = {'checked': total, 'approved': len(files), 'accuracy': round(100 * len(files) / max(1, total)), 'how': how, 'dropped': dropped}
+          json.dump(qa, open(A + '/narration/qa.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+          print('approved', len(files), 'of', total, how, 'dropped', len(dropped))
+          PY
+      - name: بناء ونشر
+        run: |
+          cd konoz-src && node tools/build.mjs && rm -rf ../konoz && cp -r dist ../konoz && cd ..
+          git config user.name "konoz-bot"; git config user.email "konoz-bot@users.noreply.github.com"
+          git add -A konoz konoz-src/src/audio
+          if git diff --cached --quiet; then echo "لا تغييرات"; else git commit -q -m "konoz: verified narration (Whisper-checked)"; for i in 1 2 3 4; do git pull --rebase -q && git push && break; sleep 6; done; fi
