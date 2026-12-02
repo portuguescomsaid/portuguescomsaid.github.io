@@ -658,7 +658,8 @@ nav.tabs{grid-template-columns:repeat(6,1fr)}
 .kcards{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:640px){.kcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kcard{min-width:0}.kcard>*{max-width:100%;overflow-wrap:anywhere}
 .kn-st{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;max-width:100%;line-height:1.1}.kn-st i{font-style:normal}
-html,body{overflow-x:hidden}
+html,body{overflow-x:clip}@supports not (overflow:clip){body{overflow-x:hidden}}
+html{scroll-padding-bottom:calc(var(--tabh,64px) + 24px)}
 .knum .kn-st,.knum .kn-st i{font-size:15px!important;line-height:1.15;width:auto;height:auto}
 .knum:has(.kn-st){padding:20px 22px 6px}
 .fb-file{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
